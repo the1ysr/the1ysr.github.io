@@ -54,6 +54,79 @@ function references(text,quote=false){
  if(text.includes("Nasa'i 3175"))out.push(['https://sunnah.com/nasai:3176','An-Nasa’i 3176']);
  return out;
 }
+// Keep the original translated text nodes available to the language switcher.
+function extendWhy(){
+ const why=all(':scope > details',panel)[2].querySelector('.body');
+ const items=all(':scope > ul > li',why);
+ const peace=items.find(li=>li.textContent.includes('(13:28)'));
+ const rest=all('.hadith',why).find(p=>p.querySelector('span')?.textContent==='Quran 13:28');
+ if(peace&&rest){
+  const sentence=peace.lastChild;
+  ui.push(()=>{sentence.data=sentence.data.replace(/\s*\(13:28\)\s*/,'')});
+  peace.append(rest);
+ }
+ function passage(id,lines,excerpt=true){
+  const p=add('p','hadith');
+  const text=document.createTextNode('');
+  const cite=document.createElement('span');
+  const a=link('https://quran.com/'+id.replace(':','/')+'?translations=20');
+  cite.append(a);
+  p.append(text,cite);
+  ui.push(()=>{
+   text.data=tr(lines);
+   a.textContent=tr(['Quran '+id+' · Saheeh International'+(excerpt?' (excerpt)':''),
+    'Coran '+id+' · traduction du sens'+(excerpt?' (extrait)':''),'القرآن الكريم '+id+(excerpt?' (جزء من الآية)':'')]);
+  });
+  // Source detection runs before the first language refresh.
+  a.textContent='Quran '+id;
+  return p;
+ }
+ const verses=all('.hadith',why);
+ const verse=id=>verses.find(p=>p.querySelector('span')?.textContent==='Quran '+id);
+ verse('51:56')?.after(add('p','',[
+  'If God commands us to worship Him, does He need our worship? No. He is entirely self-sufficient. Our worship gives Him nothing, and our neglect takes nothing away from Him. We are the ones who need to worship Him. When we pray, we turn to Him for guidance. When we give charity, we learn to let go of greed.',
+  'Si Dieu nous ordonne de L’adorer, a-t-Il besoin de notre adoration ? Non. Il se suffit à Lui-même. Notre adoration ne Lui apporte rien et notre négligence ne Lui enlève rien. C’est nous qui avons besoin de L’adorer. Dans la prière, nous Lui demandons de nous guider. En donnant l’aumône, nous apprenons à nous libérer de l’avarice.',
+  'إذا كان الله يأمرنا بعبادته، فهل يحتاج إلى عبادتنا؟ لا، فالله غنيّ عنّا، لا تنفعه طاعتنا ولا تضرّه معصيتنا. نحن الذين نحتاج إلى عبادته، ونفعها يعود علينا. ففي الصلاة نسأله الهداية، وبالصدقة نتعلّم أن نتخلّص من الشحّ.']),
+  passage('35:15',['“O mankind, you are those in need of Allāh, while Allāh is the Free of need, the Praiseworthy.”',
+   '« Ô hommes, vous avez besoin d’Allah, tandis qu’Allah se suffit à Lui-même et est digne de toute louange. »',
+   '﴿يَا أَيُّهَا النَّاسُ أَنْتُمُ الْفُقَرَاءُ إِلَى اللَّهِ وَاللَّهُ هُوَ الْغَنِيُّ الْحَمِيدُ﴾'],false));
+ verse('112:1-4')?.after(add('p','',[
+  'In Islam, pure monotheism (tawhid) means that God is One and that He alone deserves worship. Christians describe the Trinity as one God in three persons. From the Islamic perspective, even this idea of “three in one” is incompatible with pure monotheism.',
+  'En islam, le monothéisme pur (tawhid) signifie que Dieu est unique et que Lui seul mérite d’être adoré. Les chrétiens décrivent la Trinité comme un seul Dieu en trois personnes. Du point de vue islamique, cette conception de « trois en un » est incompatible avec le monothéisme pur.',
+  'التوحيد في الإسلام يعني أن الله واحد لا شريك له، وأنه وحده المستحق للعبادة. ويصف المسيحيون الثالوث بأنه إله واحد في ثلاثة أقانيم. وفي الإسلام، فإن القول بأن الله «ثلاثة في واحد» ينافي التوحيد الخالص.']),
+  passage('4:171',['“And do not say, ‘Three’; desist - it is better for you. Indeed, Allāh is but one God.”',
+   '« Et ne dites pas “Trois”. Cessez, ce sera meilleur pour vous. Allah n’est qu’un Dieu unique. »',
+   '﴿وَلَا تَقُولُوا ثَلَاثَةٌ انْتَهُوا خَيْرًا لَكُمْ إِنَّمَا اللَّهُ إِلَٰهٌ وَاحِدٌ﴾']),
+  passage('5:73',['“They have certainly disbelieved who say, ‘Allāh is the third of three.’ And there is no god except one God.”',
+   '« Ont certes mécru ceux qui disent qu’Allah est le troisième de trois. Or il n’y a qu’un Dieu unique. »',
+   '﴿لَقَدْ كَفَرَ الَّذِينَ قَالُوا إِنَّ اللَّهَ ثَالِثُ ثَلَاثَةٍ وَمَا مِنْ إِلَٰهٍ إِلَّا إِلَٰهٌ وَاحِدٌ﴾']));
+ const faq=all('summary',panel).find(s=>s.textContent.trim()==='What happens after I die?');
+ if(!faq)return;
+ faq.parentElement.id='afterlife-faq';
+ function shortcut(){
+  const btn=add('button','');
+  btn.type='button';
+  btn.style.cssText='display:inline;font:inherit;color:var(--gold);cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:0;border:0;background:transparent';
+  btn.setAttribute('aria-controls','afterlife-faq');
+  btn.onclick=()=>jump(faq);
+  return btn;
+ }
+ const intro=why.querySelector('p'),sentence=intro.firstChild;
+ const btn=shortcut(),tail=document.createTextNode('');
+ intro.append(btn,tail);
+ ui.push(()=>{
+  const phrase=tr(['What happens after death?','Que se passe-t-il après la mort ?','ماذا يحدث بعد الموت؟']);
+  const i=sentence.data.indexOf(phrase);
+  if(i<0)return;
+  tail.data=sentence.data.slice(i+phrase.length);
+  sentence.data=sentence.data.slice(0,i);
+  btn.textContent=phrase;
+ });
+ const more=shortcut();
+ ui.push(()=>more.textContent=tr(['Afterlife FAQ ↓','Questions sur l’au-delà ↓','أسئلة عن الآخرة ↓']));
+ items.at(-1).append(' ',more);
+}
+extendWhy();
 for(const p of all('#about-panel p.hadith,#islam-panel p.hadith')){
  const cite=p.querySelector('span');
  const text=cite?.textContent||'';
