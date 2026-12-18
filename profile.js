@@ -1,6 +1,6 @@
 (()=>{
 'use strict';
-const endpoint='https://the1ysr-inbox.bladedelephant512.chatgpt.site', $=s=>document.querySelector(s),root=document.documentElement;
+const endpoint='https://fdjifnxsblcsxovzjobn.supabase.co/rest/v1/rpc/profile_', key='sb_publishable_DTGH0QezCgYPIr3LHBf9zQ_aRoUSam6', $=s=>document.querySelector(s),root=document.documentElement;
 const message={
 ask:['Ask anonymously','Poser une question anonyme','اسأل دون ذكر اسمك'],
 today:['Daily reminders','Rappels du jour','تذكير اليوم'],
@@ -59,7 +59,7 @@ async function language(next){
  }catch(e){sel.value=lang;note.hidden=false;note.textContent='Translation unavailable · Réessayez · حاول مجددًا'}
 }
 $('#language').onchange=e=>language(e.target.value);const initial=read('language');language('en');if(languages.includes(initial)&&initial!=='en')language(initial);
-const post=(path,data)=>fetch(endpoint+path,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',body:JSON.stringify(data),keepalive:true,signal:AbortSignal.timeout(15000)});
+const post=(path,data)=>fetch(endpoint+path.slice(1),{headers:{apikey:key,"Content-Type":"application/json"},method:'POST',credentials:'omit',referrerPolicy:'no-referrer',body:JSON.stringify(data),keepalive:true,signal:AbortSignal.timeout(15000)});
 function visit(){if(navigator.globalPrivacyControl||navigator.doNotTrack==='1')return;post('/visit',{page:location.hash==='#islam'?'islam':'about'}).catch(()=>{})}
 if(location.hostname==='the1ysr.github.io'){visit();window.addEventListener('hashchange',visit)}
 const dlg=$('#inbox'),form=dlg.querySelector('form'),field=$('textarea'),out=$('output'),send=$('#send');
@@ -71,7 +71,7 @@ form.onsubmit=async e=>{
  if(!field.value.trim()){field.setCustomValidity(t('placeholder'));field.reportValidity();return}
  send.disabled=true;field.readOnly=true;out.textContent='…';
  try{const r=await post('/ask',{body:field.value.trim(),website:form.elements.website.value});
- if(!r.ok||!(await r.json()).ok){out.textContent=t(r.status===429?'wait':'fail');return}
+ const reply=await r.json();if(!r.ok||!reply.ok){out.textContent=t(reply.wait?'wait':'fail');return}
  form.reset();out.textContent=t('sent')
  }catch{out.textContent=t('fail')}finally{send.disabled=false;field.readOnly=false}
 };

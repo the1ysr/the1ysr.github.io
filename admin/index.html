@@ -1,1 +1,38 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0;url=https://the1ysr-inbox.bladedelephant512.chatgpt.site/"><title>Yasser | Private dashboard</title><body style="background:#171815;padding:10%;text-align:center"><a style="color:#d8b77c" href="https://the1ysr-inbox.bladedelephant512.chatgpt.site/">Open private dashboard</a></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://fdjifnxsblcsxovzjobn.supabase.co; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Yasser | Private inbox</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="supabase.js"></script>
+<script defer src="config.js"></script>
+<script defer src="inbox.js"></script>
+</head>
+<body><main>
+<header><a href="/">Yasser.</a><span>Private dashboard</span><button id="out" hidden>Sign out</button></header>
+<noscript>Enable JavaScript to open your inbox.</noscript>
+<section id="access" hidden>
+<small>OWNER ACCESS</small>
+<h1 id="title">Private inbox</h1>
+<form id="login" method="post">
+<label id="mailLabel">Email<input id="email" type="email" autocomplete="username" required></label>
+<label id="passLabel">Password<input id="pass" type="password" autocomplete="current-password" required></label>
+<button id="submit" class="primary">Sign in</button>
+</form>
+<div class="row"><button id="setup" class="secondary">First sign-in</button><button id="reset" class="secondary">Forgot password?</button><button class="secondary" id="cancel" hidden>Back to sign in</button></div>
+</section>
+<p role="status" id="message">Checking your session…</p>
+<div id="panel" hidden>
+<div class="row"><h1>Overview</h1><button id="refresh">Refresh ↻</button></div>
+<small>LAST 30 DAYS · CASABLANCA TIME</small>
+<div class="grid"><section><small>Page views</small><strong id="total"></strong><div id="pages"></div></section>
+<section><small>Countries</small><div id="countries"></div></section></div>
+<div class="row"><h2>Anonymous questions</h2><input id="search" placeholder="Search questions" aria-label="Search questions" type="search"></div>
+<nav><button id="active"></button> <button id="archived"></button></nav>
+<div id="list"></div><button id="change" class="secondary">Change password</button>
+</div>
+</main></body></html>
