@@ -46,3 +46,28 @@ textarea{display:block;width:100%;resize:vertical;font-size:16px;background:var(
 @media(max-width:680px){.preview-nav{gap:10px;flex-wrap:wrap}.tools{gap:6px}.tools button,.tools select{font-size:13px;padding:7px}#ask{order:3}.readings{grid-template-columns:1fr}.readings article+article{border-inline-start:0;border-top:1px solid var(--line)}.readings article{padding:18px}.readings p{font-size:23px}.ribbon h2{font-size:21px}.ribbon{gap:8px}.page-tabs{grid-template-columns:1fr 1fr}.page-tabs a{min-width:0;overflow-wrap:anywhere}.page-tabs a span{display:none}.hero{padding:18px;gap:10px}.ribbon time{font-size:11px}.hero .name{font-size:36px}}
 @media(max-width:425px){.preview-nav .tools{display:contents}.preview-nav #ask{width:100%}.hero{grid-template-columns:minmax(0,1fr) 95px}.hero .pfp{width:90px}}
 html[lang=ar] main>header :is(.tr,.mean){display:none}.readings article,.body,summary{overflow-wrap:anywhere}html[lang=ar] .hero .eyebrow{letter-spacing:0}
+
+/* About me */
+#about-panel>details>.body{padding-inline:22px;max-width:none}
+#about-panel>details>summary{padding-inline-start:22px}
+#about-panel .bio-hello{font-size:1.18em;line-height:1.55;margin:4px 0 22px}
+.bio-topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-block:1px solid var(--line)}
+.bio-topics section{padding:23px 0}
+.bio-topics section:nth-child(odd){padding-inline-end:30px}
+.bio-topics section:nth-child(even){padding-inline-start:30px;border-inline-start:1px solid var(--line)}
+.bio-topics section:nth-child(n+3){border-top:1px solid var(--line)}
+#about-panel .bio-topics h3,#about-panel .bio-title{font:400 23px/1.3 Georgia,serif;letter-spacing:normal;text-align:start;margin:0 0 11px;color:var(--gold)}
+#about-panel .bio-topics h3{display:flex;align-items:center;gap:12px}
+.bio-topics svg{width:25px;height:25px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#about-panel .bio-topics p{margin:0;line-height:1.65;text-align:start}
+#about-panel .bio-topics p+p{margin-top:6px}
+#about-panel .bio-title{margin-top:25px}
+html[lang=ar] #about-panel :is(.bio-topics h3,.bio-title){font:normal 26px/1.45 Amiri,serif}
+@media(max-width:740px){
+ #about-panel>details>.body{padding-inline:17px}
+ #about-panel>details>summary{padding-inline-start:17px}
+ .bio-topics{grid-template-columns:minmax(0,1fr)}
+ .bio-topics section:nth-child(n){border-inline:0;padding:19px 0}
+ .bio-topics section+section{border-top:1px solid var(--line)}
+ #about-panel .bio-topics h3,#about-panel .bio-title{font-size:21px}
+}
