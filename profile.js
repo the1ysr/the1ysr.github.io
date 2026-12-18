@@ -1,0 +1,78 @@
+(()=>{
+'use strict';
+const endpoint='https://the1ysr-inbox.bladedelephant512.chatgpt.site', $=s=>document.querySelector(s),root=document.documentElement;
+const message={
+ask:['Ask anonymously','Poser une question anonyme','اسأل دون ذكر اسمك'],
+today:['Daily reminders','Rappels du jour','تذكير اليوم'],
+verse:['Verse of the day','Verset du jour','آية اليوم'],
+hadith:['Hadith of the day','Hadith du jour','حديث اليوم'],
+send:['Send','Envoyer','إرسال'],info:['Sources and privacy','Sources et confidentialité','المصادر والخصوصية'],
+admin:['Owner sign-in','Accès propriétaire','دخول صاحب الموقع'],
+source:['Quran text via QuranEnc. English by Saheeh International, French by Muhammad Hamidullah. Hadith excerpts with translations of the meaning. Tap a reference for the full text.','Texte coranique de QuranEnc. Traductions de Saheeh International et de Muhammad Hamidullah. Extraits de hadiths et traduction du sens. Ouvrez les références pour lire les textes complets.','نص القرآن من موسوعة القرآن الكريم، والترجمتان الإنجليزية والفرنسية لصحيح إنترناشونال ومحمد حميد الله. الأحاديث منها مقتطفات مع ترجمة المعاني. اضغط على المرجع لقراءة النص الكامل.'],
+privacy:['This site counts page views by date and country without tracking individual visitors. Your language and theme stay on this device. The inbox keeps the question and submission time separately from visit counts. Hosting providers process connection data.','Le site compte les pages vues par jour et par pays sans suivre les visiteurs individuellement. La langue et le thème restent sur cet appareil. Les questions et leur date restent séparées des statistiques. Les hébergeurs traitent les données de connexion.','يحصي الموقع المشاهدات حسب اليوم والبلد دون تتبع الأفراد. تُحفظ اللغة والمظهر على جهازك. تُخزّن الأسئلة وتاريخ إرسالها بمعزل عن الإحصاءات. تعالج خدمات الاستضافة بيانات الاتصال.'],
+explain:['Only Yasser can read your question. No name or email required. Leave out identifying details. This inbox is one-way.','Seul Yasser peut lire votre question. Aucun nom ni e-mail requis. Évitez les détails personnels. Cette boîte ne permet pas de réponse directe.','ياسر وحده يقرأ سؤالك. لا حاجة إلى اسم أو بريد إلكتروني. تجنب التفاصيل التي تكشف هويتك. لا يمكن الرد عليك مباشرة.'],
+placeholder:['Your question…','Votre question…','اكتب سؤالك هنا…'],sent:['Question sent. Thank you!','Question envoyée. Merci !','وصل سؤالك. شكرًا لك!'],fail:['Could not send. Please try again.','Échec de l’envoi. Réessayez.','تعذّر الإرسال. حاول مجددًا.'],wait:['Please wait before sending again.','Patientez avant de renvoyer.','انتظر قليلًا قبل إعادة الإرسال.'],
+light:['Use light mode','Activer le thème clair','المظهر الفاتح'],dark:['Use dark mode','Activer le thème sombre','المظهر الداكن'],close:['Close','Fermer','إغلاق'],
+note:['','Traduction automatique des articles. Consultez l’original pour vérifier les citations.','ترجمة آلية للمقالات. راجع النص الأصلي للتحقق من الاقتباسات.'],
+original:['English','Lire en anglais','اقرأ بالإنجليزية']
+};
+const languages=['en','fr','ar'],read=k=>{try{return localStorage.getItem(k)}catch{}},save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+let lang='en',index=0,lastDay='',seq=0;
+const t=k=>message[k][index];
+function theme(){
+ const dark=root.dataset.theme!=='light',b=$('#theme');
+ b.textContent=dark?'☼':'☾'; b.title=t(dark?'light':'dark');b.setAttribute('aria-label',b.title);
+}
+$('#theme').onclick=()=>{root.dataset.theme=root.dataset.theme==='light'?'dark':'light';save('theme',root.dataset.theme);theme()};
+function day(){return new Date().toLocaleDateString('sv-SE',{timeZone:'Africa/Casablanca'})}
+function daily(){
+ lastDay=day();const n=Math.floor(Date.parse(lastDay+'T00:00:00Z')/86400000),date=$('#daily time');
+ date.dateTime=lastDay;date.textContent=new Date(lastDay+'T12:00:00Z').toLocaleDateString(['en-GB','fr-FR','ar-MA'][index],{day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Casablanca'});
+ const q=verses[n%verses.length],h=sayings[n%sayings.length],muslim=h[0].startsWith('m'),ref=h[0].replace(/^m/,'');
+ const book=muslim?(index===2?'صحيح مسلم':'Sahih Muslim'):['Sahih al-Bukhari','Sahih al-Bukhari','صحيح البخاري'][index];
+ document.querySelectorAll('.readings article').forEach((card,i)=>{
+  const item=i?h:q,link=card.querySelector('a');
+  card.querySelector('p').textContent=item[3];
+  card.querySelector('div').textContent=index===2?'':item[4+index];
+  link.textContent=item[index===2?2:1]+' · '+(i?book+' '+ref:q[0])+' ↗';
+  link.href=i?'https://sunnah.com/'+(muslim?'muslim':'bukhari')+':'+ref:'https://quran.com/'+q[0].replace(':','/');
+ });
+}
+function schedule(){const now=new Date();setTimeout(()=>{if(lastDay!==day())daily();schedule()},60010-now.getTime()%60000)}
+document.addEventListener('visibilitychange',()=>{if(lastDay!==day())daily()});schedule();
+const nodes=[],walker=document.createTreeWalker($('main'),NodeFilter.SHOW_TEXT);
+for(let el;el=walker.nextNode();){if(!el.parentElement.closest('[data-ui],script,style,svg')&&/[a-zA-Z]{2}/.test(el.data))nodes.push([el,el.data])}
+const cache={en:{}};
+async function language(next){
+ const ticket=++seq,sel=$('#language'),note=$('#translateNote');
+ try{
+ if(!cache[next]){const r=await fetch('./'+next+'.json');if(!r.ok)throw Error();cache[next]=await r.json()}
+ if(seq!==ticket)return;
+ lang=next;index=languages.indexOf(lang);sel.value=lang;root.lang=lang;root.dir=lang==='ar'?'rtl':'ltr';save('language',lang);
+ const dict=cache[lang];
+ for(const [node,text] of nodes){const key=text.trim();node.data=Object.hasOwn(dict,key)?text.replace(key,()=>dict[key]):text}
+ document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
+ note.hidden=!index;note.textContent=t('note');
+ if(index){let b=document.createElement('button');b.textContent=t('original');b.onclick=()=>language('en');note.append(b)}
+ $('#close').setAttribute('aria-label',t('close'));$('textarea').placeholder=t('placeholder');$('textarea').setAttribute('aria-label',t('placeholder'));
+ theme();daily();
+ }catch(e){sel.value=lang;note.hidden=false;note.textContent='Translation unavailable · Réessayez · حاول مجددًا'}
+}
+$('#language').onchange=e=>language(e.target.value);const initial=read('language');language('en');if(languages.includes(initial)&&initial!=='en')language(initial);
+const post=(path,data)=>fetch(endpoint+path,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',body:JSON.stringify(data),keepalive:true,signal:AbortSignal.timeout(15000)});
+function visit(){if(navigator.globalPrivacyControl||navigator.doNotTrack==='1')return;post('/visit',{page:location.hash==='#islam'?'islam':'about'}).catch(()=>{})}
+if(location.hostname==='the1ysr.github.io'){visit();window.addEventListener('hashchange',visit)}
+const dlg=$('#inbox'),form=dlg.querySelector('form'),field=$('textarea'),out=$('output'),send=$('#send');
+$('#ask').onclick=$('#ask2').onclick=()=>{out.textContent='';dlg.showModal();field.focus()};
+$('#close').onclick=()=>dlg.close();
+field.oninput=()=>{field.setCustomValidity('');out.textContent=''};
+form.onsubmit=async e=>{
+ e.preventDefault();if(send.disabled)return;
+ if(!field.value.trim()){field.setCustomValidity(t('placeholder'));field.reportValidity();return}
+ send.disabled=true;field.readOnly=true;out.textContent='…';
+ try{const r=await post('/ask',{body:field.value.trim(),website:form.elements.website.value});
+ if(!r.ok||!(await r.json()).ok){out.textContent=t(r.status===429?'wait':'fail');return}
+ form.reset();out.textContent=t('sent')
+ }catch{out.textContent=t('fail')}finally{send.disabled=false;field.readOnly=false}
+};
+})();

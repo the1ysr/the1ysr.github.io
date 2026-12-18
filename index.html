@@ -78,9 +78,15 @@ main>header{padding:22px 0 25px}.bism{font-size:clamp(25px,4vw,37px);animation:n
 #about-panel>details,#islam-panel>details{background:#22231ef5;border:1px solid var(--line);border-radius:12px}#about-panel>details{padding:8px 12px}#about-panel>details>summary{font-size:30px;color:var(--parch);padding:17px 22px 12px}#about-panel>details>.body{max-width:86ch;margin:auto;padding:0 20px 24px}#islam-panel{max-width:930px;margin:auto}#islam-panel>h2{font:normal 31px Georgia,serif;margin:28px 0 14px}#islam-panel>details>summary{font-size:23px;padding:17px 46px 17px 22px}#islam-panel>details>.body{padding:0 22px 22px}.body{line-height:1.8;font-size:17px}.body p{margin-bottom:16px}details.sub{background:#1c1e19;border-color:#464638;border-left-color:var(--gold)}.callout,.cta{background:#303126;border-color:#716344}.hadith{background:#30312666;padding:9px 13px;border-radius:0 7px 7px 0}.social a,.links a{border-color:#786747;color:var(--parch);border-radius:8px}.social a:hover,.links a:hover{background:var(--gold);color:var(--ink)}#islam-panel .body a{overflow-wrap:anywhere}footer{border-top:1px solid var(--line);padding-top:22px}[hidden]{display:none!important}
 @media(max-width:650px){main{padding:16px 16px 32px}.preview-nav span{font-size:9px}main>header{padding:17px 0 22px}.hero{grid-template-columns:1fr 112px;padding:22px 18px;gap:15px;border-radius:14px}.hero .pfp{width:103px}.hero .name{font-size:43px;letter-spacing:-1px}.hero .tag{font-size:14px}.hero .eyebrow{font-size:9px;letter-spacing:1px}.recitations{grid-template-columns:1fr;gap:10px;margin:14px 0 18px}.page-tabs{gap:8px}.page-tabs a{font-size:17px;padding:13px 10px;gap:7px}.page-tabs a span{font-size:9px}.page-tabs a b{font-size:15px}#about-panel>details{padding:0}#about-panel>details>summary{padding-left:17px;font-size:26px}#about-panel>details>.body{padding:0 17px 18px}.body{font-size:16px}#islam-panel>details>summary{font-size:20px;padding-left:16px}#islam-panel>details>.body{padding:0 16px 18px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head>
+</style><link rel="stylesheet" href="profile.css">
+<script>try{document.documentElement.dataset.theme=localStorage.theme==='light'?'light':'dark'}catch{}</script>
+<script defer src="readings.js"></script><script defer src="profile.js"></script></head>
 <body>
-<main><div class="preview-nav"><strong>Yasser.</strong><span>Personal profile</span></div>
+<div id="opening" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M50 4L64 18H82V36L96 50 82 64V82H64L50 96 36 82H18V64L4 50 18 36V18H36Z"/><path d="M50 19Q50 50 81 50Q50 50 50 81Q50 50 19 50Q50 50 50 19Z"/></svg><div lang="ar" dir="rtl">بِسْمِ ٱللَّٰهِ</div></div>
+<main><div class="preview-nav"><strong>Yasser.</strong><div class="tools" data-ui>
+<button type="button" id="ask" data-i="ask">Ask anonymously</button>
+<select aria-label="Language / Langue / اللغة" id="language"><option value="en">English</option><option value="fr">Français</option><option value="ar">العربية</option></select>
+<button type="button" id="theme" aria-label="Light mode">☼</button></div></div>
 <header>
   <h1 class="bism" lang="ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</h1>
   <p class="tr">Bismillah ir-Rahman ir-Rahim</p>
@@ -97,7 +103,12 @@ main>header{padding:22px 0 25px}.bism{font-size:clamp(25px,4vw,37px);animation:n
     Your browser does not support audio.
   </audio>
 </div>
-<div class="voice"><p>My Favorite Recitation</p><audio controls preload="metadata"><source src="favorite-recitation.mp3" type="audio/mpeg">Your browser does not support audio.</audio></div></div><nav class="page-tabs" aria-label="Main navigation"><a href="#about" aria-current="page" id="about-tab"><span>01</span>About Me<b>↗</b></a><a href="#islam" id="islam-tab"><span>02</span>Discover Islam<b>↗</b></a></nav><div id="about-panel">
+<div class="voice"><p>My Favorite Recitation</p><audio controls preload="metadata"><source src="favorite-recitation.mp3" type="audio/mpeg">Your browser does not support audio.</audio></div></div><section id="daily" data-ui>
+<div class="ribbon"><h2 data-i="today">Daily reminders</h2><span></span><time></time></div>
+<div class="readings"><article><h3 data-i="verse">Verse of the day</h3><p lang="ar" dir="rtl"></p><div></div><a dir="auto" target="_blank" rel="noopener"></a></article>
+<article><h3 data-i="hadith">Hadith of the day</h3><p lang="ar" dir="rtl"></p><div></div><a dir="auto" target="_blank" rel="noopener"></a></article></div></section>
+<div id="translateNote" data-ui hidden></div>
+<nav class="page-tabs" aria-label="Main navigation"><a href="#about" aria-current="page" id="about-tab"><span>01</span>About Me<b>↗</b></a><a href="#islam" id="islam-tab"><span>02</span>Discover Islam<b>↗</b></a></nav><div id="about-panel">
   
 <details open>
 <summary>About me</summary>
@@ -1388,7 +1399,14 @@ A man seeking prestige would have stayed silent or would've said of course it ha
 <p class="bism" lang="ar">ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَالَمِينَ</p>
 <p>Whatever I said right is from Allah and whatever I said wrong is from me and Satan</p>
 <p>Thank you for visiting. May Allah guide us all.</p>
-</footer>
+<div data-ui class="footnotes"><button type="button" data-i="ask" id="ask2">Ask anonymously</button>
+<details><summary data-i="info">Sources and privacy</summary><p data-i="privacy"></p>
+<p data-i="source"></p><a href="https://github.com/risan/quran-json/tree/3.1.2">Quran JSON 3.1.2 · Risan Bagja Pradana</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></details>
+<a href="/admin/" data-i="admin">Owner sign-in</a></div></footer>
+<dialog id="inbox" data-ui aria-labelledby="question-title"><form>
+<div class="ribbon"><h2 id="question-title" data-i="ask"></h2><button id="close" type="button">×</button></div>
+<p data-i="explain"></p><textarea dir="auto" required maxlength="1500" rows="6"></textarea><input name="website" hidden tabindex="-1" autocomplete="off">
+<div class="ribbon"><output aria-live="polite"></output><button id="send" data-i="send"></button></div></form></dialog>
 </main>
 <script id="preview-navigation">(()=>{const a=document.getElementById('about-tab'),b=document.getElementById('islam-tab'),p=document.getElementById('about-panel'),q=document.getElementById('islam-panel');function select(){let islam=location.hash==='#islam';p.hidden=islam;q.hidden=!islam;a.removeAttribute('aria-current');b.removeAttribute('aria-current');(islam?b:a).setAttribute('aria-current','page')}window.addEventListener('hashchange',select);select()})();</script></body>
 </html>

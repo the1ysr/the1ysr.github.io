@@ -1,0 +1,48 @@
+:root{--soft:#272820;--focus:#edcc8a}
+html[data-theme=light]{color-scheme:light;--ink:#fcf7ed;--gold:#7a5017;--parch:#28251e;--muted:#635c4e;--panel:#fffaf0;--line:#d8cab0;--soft:#f6ecd7;--focus:#573600}
+[data-theme=light] body{background:radial-gradient(ellipse at 80% 0,#f0dfc3,transparent 55%),var(--ink)}
+[data-theme=light] .hero{background:linear-gradient(120deg,#fffcf4,#f3e6ce);box-shadow:0 12px 36px #8b623114;border-color:var(--line)}
+[data-theme=light] :is(.voice,.page-tabs a,#islam-panel>details,#about-panel>details,details.sub,details,.body,.footnotes details){background:var(--panel);border-color:var(--line);color:var(--parch)}
+[data-theme=light] :is(.callout,.cta,.hadith,.page-tabs a[aria-current],blockquote){background:var(--soft);color:var(--parch)}
+[data-theme=light] .voice{border-inline-start:2px solid var(--gold)}
+.tools,.ribbon{display:flex;align-items:center;gap:12px}
+.tools{flex-wrap:wrap;justify-content:end}
+button,select,textarea{background:var(--panel);color:var(--parch);border:1px solid var(--line);border-radius:9px;padding:10px 12px;font:14px/1.4 system-ui,sans-serif}
+button,select{cursor:pointer;min-height:42px}
+button:hover,select:hover{border-color:var(--gold)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+#ask,#ask2{color:var(--gold);border-color:var(--gold)}
+#theme,#close{font:24px/1 Georgia;width:42px;padding:0;color:var(--gold)}
+#daily{margin:28px 0 24px}
+.ribbon{justify-content:space-between}
+.ribbon h2{font:normal 25px/1.25 Georgia,serif;margin:0;color:var(--parch);text-align:start}
+.ribbon span{height:1px;background:var(--line);flex:1}
+time,.readings h3,.readings a,.footnotes,#translateNote{font:13px/1.5 system-ui,sans-serif;color:var(--muted)}
+.readings{display:grid;grid-template-columns:1fr 1fr;margin-top:14px;border:1px solid var(--line);border-radius:16px;background:var(--panel);overflow:hidden}
+.readings article{padding:22px 26px;display:flex;flex-direction:column;font:17px/1.55 Spectral,Georgia,serif}
+.readings article+article{border-inline-start:1px solid var(--line)}
+.readings h3{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);text-align:start;margin:0}
+.readings p{margin:13px 0;font:25px/1.8 Amiri,"Noto Naskh Arabic",serif;color:var(--parch);text-align:right}
+.readings a{margin-top:auto;padding-top:14px;text-decoration:none;color:var(--gold);align-self:start}
+.readings a:hover{text-decoration:underline}
+#translateNote{margin:14px auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.footnotes{margin:22px auto;text-align:center}.footnotes details{max-width:640px;margin:20px auto;padding:0 16px;border:1px solid var(--line);border-radius:10px}.footnotes summary{font:14px/1.5 system-ui;padding:14px 22px}.footnotes a{color:var(--gold)}
+dialog{background:var(--panel);color:var(--parch);padding:26px;border:1px solid var(--line);border-radius:18px;width:min(92vw,530px)}
+dialog::backdrop{background:#0b0b09b8;backdrop-filter:blur(5px)}
+dialog p,output{font:15px/1.55 system-ui;color:var(--muted)}
+textarea{display:block;width:100%;resize:vertical;font-size:16px;background:var(--ink);margin-bottom:18px}
+#send{background:var(--gold);color:var(--ink);padding-inline:20px;flex-shrink:0}
+#opening{position:fixed;inset:0;background:var(--ink);color:var(--gold);display:grid;justify-items:center;align-content:center;z-index:50;pointer-events:none;font:40px/2 Amiri,serif;animation:depart .36s .66s forwards}
+#opening svg{width:72px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-dasharray:340;animation:trace .75s ease-out}
+@keyframes trace{from{stroke-dashoffset:340;transform:rotate(-25deg)}to{stroke-dashoffset:0}}
+@keyframes depart{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#opening{display:none}}
+[dir=rtl] :is(.hero .name,.hero .tag,.voice,.body,summary,.cta){text-align:right;letter-spacing:0}
+[dir=rtl] :is(.hero .name,.body,.readings h3,.page-tabs a,summary,.ribbon h2){font-family:Amiri,serif;letter-spacing:0}
+[dir=rtl] .body{font-size:20px}[dir=rtl] .page-tabs a b{margin-left:0;margin-right:auto}
+[dir=rtl] summary{padding-inline:20px 44px!important}
+[dir=rtl] summary:after{right:auto!important;left:12px!important}
+[dir=rtl] .readings h3{font-size:19px}
+@media(max-width:680px){.preview-nav{gap:10px;flex-wrap:wrap}.tools{gap:6px}.tools button,.tools select{font-size:13px;padding:7px}#ask{order:3}.readings{grid-template-columns:1fr}.readings article+article{border-inline-start:0;border-top:1px solid var(--line)}.readings article{padding:18px}.readings p{font-size:23px}.ribbon h2{font-size:21px}.ribbon{gap:8px}.page-tabs{grid-template-columns:1fr 1fr}.page-tabs a{min-width:0;overflow-wrap:anywhere}.page-tabs a span{display:none}.hero{padding:18px;gap:10px}.ribbon time{font-size:11px}.hero .name{font-size:36px}}
+@media(max-width:425px){.preview-nav .tools{display:contents}.preview-nav #ask{width:100%}.hero{grid-template-columns:minmax(0,1fr) 95px}.hero .pfp{width:90px}}
+html[lang=ar] main>header :is(.tr,.mean){display:none}.readings article,.body,summary{overflow-wrap:anywhere}html[lang=ar] .hero .eyebrow{letter-spacing:0}
