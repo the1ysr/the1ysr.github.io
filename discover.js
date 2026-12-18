@@ -1,0 +1,176 @@
+(()=>{
+'use strict';
+const panel=document.querySelector('#islam-panel');
+const all=(selector,node=document)=>[...node.querySelectorAll(selector)];
+const ui=[];
+const tr=words=>words[({en:0,fr:1,ar:2})[document.documentElement.lang]||0];
+function add(tag,cls,words){
+ const node=document.createElement(tag);
+ node.className=cls;
+ node.dataset.added='';
+ if(words)ui.push(()=>node.textContent=tr(words));
+ return node;
+}
+function link(url,label){
+ const a=add('a','source-link',Array.isArray(label)?label:null);
+ a.href=url;
+ a.target='_blank';
+ a.rel='noopener noreferrer';
+ if(typeof label==='string')a.textContent=label;
+ return a;
+}
+const muslim={"8":"8a","24":"24a","36":"36a","94":"94a","127":"127a","131":"131a","157":"157c","181":"181a","183":"183a","190":"190a","213":"213a","233":"233a","279":"279d","280":"280a","292":"292a","588":"588a","650":"650a","760":"760a","850":"850a","857":"857b","892":"892a","976":"976a","1014":"1014a","1031":"1031a","1141":"1141a","1159":"1159a","1162":"1162b","1163":"1163a","1164":"1164a","1718":"1718a","1929":"1929a","2003":"2003a","2106":"2106a","2245":"2245a","2292":"2292a","2328":"2328a","2365":"2365a","2450":"2450a","2548":"2548a","2643":"2643a","2658":"2658a","2683":"2683a","2751":"2751a","2752":"2752a","2759":"2759a","2808":"2808a","2818":"2818a","2824":"2824a","2843":"2843a","2859":"2859a","2866":"2866a","2870":"2870a","2871":"2871a","2876":"2876a","2894":"2894a","2918":"2918a","2955":"2955a"};
+const books={Bukhari:'bukhari',Muslim:'muslim',Tirmidhi:'tirmidhi',Dawud:'abudawud',Majah:'ibnmajah'};
+const dorar={18534:'h/ai6Pnc3Y/osoul',18189:'h/6f9N2jie/osoul',18717:'h/7sn2Eao7',22978:'hadith/sharh/118505',6626:'h/BP1XDk4a?osoul=1',16301:'h/HeRMSAzZ/osoul'};
+const quran=['Quran','Coran','القرآن'];
+function references(text,quote=false){
+ const out=[];
+ const sunnah=(book,n)=>{
+  let ref=n;
+  if(book==='Muslim')ref=n==='760'&&text.includes('1901')?'760b':muslim[n]||n;
+  const path=book==='Muslim'&&['2290','2292'].includes(n)?'muslim/43/'+(n==='2290'?31:33):books[book]+':'+ref;
+  out.push(['https://sunnah.com/'+path,({Dawud:'Abu Dawud',Majah:'Ibn Majah'}[book]||book)+' '+ref]);
+ };
+ if(text.includes('Joshua 24:2'))out.push(['https://www.biblegateway.com/passage/?search=Joshua%2024%3A2&version=KJV','Joshua 24:2']);
+ else if(!quote||text.startsWith('Quran')){
+  for(const [,s,v] of text.matchAll(/(\d+):(\d+(?:[-–]\d+)?)/g)){
+   out.push(['https://quran.com/'+s+'/'+v.replace('–','-'),quran.map(name=>name+' '+s+':'+v)]);
+  }
+ }
+ if(text.startsWith('Luke '))out.push(['https://www.biblegateway.com/passage/?search='+encodeURIComponent(text.split(' (')[0])+'&version=KJV','KJV']);
+ if(text.includes('6583, 7050')){
+  sunnah('Bukhari','6583');sunnah('Bukhari','7050');sunnah('Muslim','2290');
+ }
+ if(text.includes('Tirmidhi, 1983'))sunnah('Tirmidhi','2435');
+ if(text.includes('at-Tabarani'))out.push(['https://dorar.net/h/gySjziQg','Dorar · الدرر السنية']);
+ for(const [,book,n,end] of text.matchAll(/(Bukhari|Muslim|Tirmidhi|Dawud|Majah)\s+(\d+[a-z]?)(?:[–-](\d+))?/g)){
+  sunnah(book,n);
+  if(end&&n!=='2788')sunnah(book,end);
+ }
+ if(quote&&text.includes('Ahmad')){
+  const id=Object.keys(dorar).find(n=>text.includes(n));
+  if(id)out.push(['https://dorar.net/'+dorar[id],'Dorar · الدرر السنية']);
+ }
+ if(text.includes("Nasa'i 3175"))out.push(['https://sunnah.com/nasai:3176','An-Nasa’i 3176']);
+ return out;
+}
+for(const p of all('#about-panel p.hadith,#islam-panel p.hadith')){
+ const cite=p.querySelector('span');
+ const text=cite?.textContent||'';
+ const refs=references(text,true);
+ if(!cite&&p.textContent.includes('أُحُدُ'))refs.push(['https://sunnah.com/bukhari:3675','البخاري 3675']);
+ let primary=p.querySelector('a');
+ if(!primary&&!refs.length)continue;
+ const isVerse=text.startsWith('Quran');
+ p.classList.add('reading',isVerse?'verse':'report');
+ const head=add('span','reading-label',isVerse?quran:text.startsWith('Luke')?['Gospel of Luke','Évangile selon Luc','إنجيل لوقا']:['Hadith','Hadith','حديث']);
+ p.prepend(head);
+ if(text.includes("Nasa'i 3175"))p.append(add('span','source-note',[
+ 'Sunnah.com lists a different report at 3175. See 3176 for a related account of the trench.',
+ 'Sur Sunnah.com, le nº 3175 correspond à un autre récit. Le nº 3176 relate aussi l’épisode du fossé.',
+ 'يرد حديث مختلف برقم 3175 على موقع Sunnah.com، وترد رواية أخرى عن الخندق برقم 3176.']));
+ if(text.includes('Tirmidhi, 1983'))p.append(add('span','source-note',[
+ 'Sunnah.com lists this narration from Anas under 2435.',
+ 'Sur Sunnah.com, ce récit d’Anas porte le nº 2435.',
+ 'حديث أنس هذا برقم 2435 على موقع Sunnah.com.']));
+ if(!primary){
+  if(refs.length===1&&cite&&!text.includes('1983')&&!refs[0][0].includes('dorar.net')){
+   primary=link(refs[0][0]);
+   delete primary.dataset.added;
+   primary.append(...cite.childNodes);
+   cite.append(primary);
+  }else{
+   const links=add('span','ref-links');
+   for(const ref of refs)links.append(link(...ref));
+   p.append(links);
+   primary=links.firstChild;
+  }
+ }
+ primary.classList.add('source-link');
+ p.addEventListener('click',event=>{
+  if(!event.target.closest('a')&&!window.getSelection().toString())primary.click();
+ });
+}
+for(const p of all('#islam-panel p:not(.hadith),#islam-panel li,#about-panel p:not(.hadith),#about-panel li')){
+ if(p.querySelector('.hadith,li,p,a'))continue;
+ for(const ref of references(p.textContent))p.append(link(...ref));
+}
+
+const chapters=all(':scope > details',panel);
+const evidence=chapters[3];
+const topics=all(':scope > .body > details',evidence);
+const paths=[
+ 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+ 'M4 20v-7Q4 8 12 3q8 5 8 10v7M8 20v-6q0-3 4-6 4 3 4 6v6M2 20h20',
+ 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M16 8l-2.5 5.5L8 16l2.5-5.5Z',
+ 'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6M7 10l2 2 4-4',
+ 'M4 20Q5 12 16 8M7 14C4 5 15 6 20 3q1 16-13 11',
+ 'M9 9a3 3 0 1 1 4 3q-1 .5-1 2m0 3v.2M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0'
+];
+chapters.forEach((chapter,i)=>{
+ const icon=add('span','chapter-mark');
+ icon.setAttribute('aria-hidden','true');
+ icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[i]+'"/></svg>';
+ chapter.querySelector('summary').prepend(icon);
+});
+function jump(node){
+ for(let parent=node.parentElement;parent;parent=parent.parentElement)if(parent.matches('details'))parent.open=true;
+ node.tabIndex=0;
+ node.focus({preventScroll:true});
+ node.scrollIntoView({block:'start'});
+}
+const bar=add('div','study-bar'),search=add('input','study-search'),results=add('div','study-results');
+search.type='search';
+bar.append(search);
+panel.querySelector('h2').after(bar,results);
+const targets=all('summary,h3,.cta h2',panel);
+const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u064b-\u065f]/g,'');
+function filter(){
+ results.replaceChildren();
+ const query=normalize(search.value.trim());
+ results.hidden=!query;
+ if(!query)return;
+ const matches=targets.filter(t=>normalize(t.textContent).includes(query));
+ if(!matches.length)results.textContent=tr(['No matching topics','Aucun sujet trouvé','لم يُعثر على موضوع']);
+ for(const target of matches){
+  const b=add('button','study-jump');
+  b.textContent=target.textContent;
+  b.onclick=()=>{search.value='';filter();jump(target)};
+  results.append(b);
+ }
+}
+search.oninput=filter;
+ui.push(()=>{
+ search.placeholder=tr(['Search topics and questions','Rechercher un sujet ou une question','ابحث في المواضيع والأسئلة']);
+ search.setAttribute('aria-label',search.placeholder);
+ filter();
+});
+const groups=[['Foundations','Les bases','أساسيات الإسلام'],['Evidence','Les preuves','الأدلة'],['Questions and answers','Questions et réponses','أسئلة وأجوبة']];
+[0,3,4].forEach((i,j)=>chapters[i].before(add('div','chapter-group',groups[j])));
+for(const topic of topics){
+ topic.classList.add('proof');
+ const titles=all('h3',topic);
+ if(titles.length<3)continue;
+ const nav=add('div','proof-index');
+ titles.forEach(h=>{
+  const b=add('button','study-jump');
+  ui.push(()=>b.textContent=h.textContent);
+  b.onclick=()=>jump(h);
+  nav.append(b);
+ });
+ topic.querySelector('.body').prepend(nav);
+}
+const coin=add('aside','coin-study');
+coin.append(add('div','reading-label',['Historical evidence','Témoignage historique','شاهد تاريخي']),
+ add('h4','',['Quranic words on a gold coin from 696 CE','Des passages du Coran sur un dinar de 696','آيات قرآنية على دينار ذهبي من عام 696م']),
+ add('p','',[
+ 'Look at both sides of this dinar issued under Abd al-Malik. Compare the inscription around the edge of the front with Quran 9:33, then compare the center of the back with 112:1–3. The coin gives us a dated example of these words circulating in the first century of Islam.',
+ 'Observez les deux faces de ce dinar frappé sous Abd al-Malik. Comparez l’inscription qui borde l’avers au verset 9:33, puis le centre du revers aux versets 112:1–3. Cette pièce datée témoigne de la circulation de ces paroles dès le premier siècle de l’islam.',
+ 'تأمّل وجهي هذا الدينار الذي سُكّ في عهد عبد الملك بن مروان. قارن الكتابة على هامش الوجه بالآية ٣٣ من سورة التوبة، ثم قارن ما في وسط الظهر بالآيات الثلاث الأولى من سورة الإخلاص. يشهد هذا الدينار المؤرّخ على تداول هذه الكلمات في القرن الأول الهجري.']),
+ link('https://collections.qm.org.qa/en/objects/umayyad-dinar-g1',['View at Qatar Museums','Voir sur le site de Qatar Museums','شاهد الدينار في متاحف قطر']),
+ link('https://quran.com/9/33',quran.map(x=>x+' 9:33')),link('https://quran.com/112/1-3',quran.map(x=>x+' 112:1–3')));
+topics[2].querySelector('.body').append(coin);
+const refresh=()=>ui.forEach(fn=>fn());
+new MutationObserver(refresh).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+refresh();
+})();
