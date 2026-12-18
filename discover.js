@@ -74,8 +74,8 @@ function extendWhy(){
   p.append(text,cite);
   ui.push(()=>{
    text.data=tr(lines);
-   a.textContent=tr(['Quran '+id+' · Saheeh International'+(excerpt?' (excerpt)':''),
-    'Coran '+id+' · traduction du sens'+(excerpt?' (extrait)':''),'القرآن الكريم '+id+(excerpt?' (جزء من الآية)':'')]);
+   a.textContent=tr(['Quran '+id+(excerpt?' (excerpt)':''),
+    'Coran '+id+(excerpt?' (extrait)':''),'القرآن الكريم '+id+(excerpt?' (جزء من الآية)':'')]);
   });
   // Source detection runs before the first language refresh.
   a.textContent='Quran '+id;
