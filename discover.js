@@ -227,7 +227,12 @@ explain(['What is a hadith?','Qu’est-ce qu’un hadith ?','ما الحديث �
  'Dans ce hadith, le Prophète ﷺ demande à ses compagnons de prier comme ils l’ont vu prier.',
  'وفي هذا الحديث، يأمر النبي ﷺ أصحابه أن يصلّوا كما رأوه يصلّي.'],
  'https://sunnah.com/bukhari:631',['Sahih al-Bukhari 631','Sahih al-Bukhari 631','صحيح البخاري، حديث ٦٣١'],false);
-results.after(guide);
+const sourceTip=add('p','source-tip',[
+ 'Click or tap a Quran verse or hadith below to read the full text in a new tab.',
+ 'Cliquez ou appuyez sur un verset du Coran ou un hadith ci-dessous pour lire le texte intégral dans un nouvel onglet.',
+ 'اضغط على أي آية أو حديث أدناه لقراءة النص كاملًا في علامة تبويب جديدة.']);
+sourceTip.style.cssText='color:var(--muted);font-size:16px;line-height:1.55;margin:12px 0 0';
+results.after(guide,sourceTip);
 const targets=all('summary,h3,.cta h2',panel);
 const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u064b-\u065f]/g,'');
 function filter(){
