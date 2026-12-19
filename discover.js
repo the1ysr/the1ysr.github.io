@@ -196,6 +196,38 @@ const bar=add('div','study-bar'),search=add('input','study-search'),results=add(
 search.type='search';
 bar.append(search);
 panel.querySelector('h2').after(bar,results);
+const guide=add('section','source-guide');
+guide.style.cssText='clear:both;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;padding-top:8px';
+function explain(title,definition,example,url,label,verse){
+ const card=add('div','');
+ card.style.cssText='display:flex;flex-direction:column;border:1px solid var(--line);border-inline-start:3px solid var(--accent);padding:18px 21px;border-radius:12px;background:var(--panel);--accent:'+(verse?'light-dark(#236048,#a4cfb2)':'var(--gold)');
+ const h=add('h3','',title);
+ h.style.cssText='font:normal 24px/1.35 Georgia,serif;color:var(--accent);margin:0;scroll-margin-top:90px';
+ const body=add('p','',definition),sample=add('p','',example);
+ body.style.cssText='margin:8px 0 12px;line-height:1.55';
+ sample.style.cssText='margin:auto 0 6px;border-top:1px solid var(--line);padding-top:12px;line-height:1.5';
+ const source=link(url,label);
+ source.style.alignSelf='start';
+ card.append(h,body,sample,source);
+ guide.append(card);
+}
+explain(['What is the Quran?','Qu’est-ce que le Coran ?','ما القرآن الكريم؟'],[
+ 'Muslims believe the Quran is the word of God, revealed in Arabic to the Prophet Muhammad ﷺ through the angel Gabriel. A reference like 2:43 means chapter 2, verse 43.',
+ 'Pour les musulmans, le Coran est la parole de Dieu, révélée en arabe au prophète Muhammad ﷺ par l’intermédiaire de l’ange Gabriel. La référence 2:43 désigne la sourate 2, verset 43.',
+ 'القرآن الكريم هو كلام الله الذي أنزله باللغة العربية على نبيّه محمد ﷺ بواسطة المَلَك جبريل عليه السلام. والمرجع ٢:٤٣ يعني الآية ٤٣ من السورة الثانية، وهي سورة البقرة.'],[
+ 'For example, the Quran commands us to pray.',
+ 'Par exemple, le Coran nous ordonne d’accomplir la prière.',
+ 'فمثلًا، يأمرنا الله في القرآن بإقامة الصلاة.'],
+ 'https://quran.com/2/43',['Quran 2:43','Coran 2:43','سورة البقرة، الآية ٤٣'],true);
+explain(['What is a hadith?','Qu’est-ce qu’un hadith ?','ما الحديث النبوي؟'],[
+ 'A hadith is a report of something the Prophet Muhammad ﷺ said, did or approved of. Scholars study each report and the people who passed it on to assess how reliable it is.',
+ 'Un hadith est un récit qui rapporte une parole, un acte ou une approbation du prophète Muhammad ﷺ. Les savants étudient le récit et les personnes qui l’ont transmis pour en évaluer la fiabilité.',
+ 'الحديث النبوي هو ما نُقل عن النبي محمد ﷺ من قول أو فعل أو إقرار. ويدرس العلماء نصّ الحديث وسلسلة رواته لمعرفة مدى صحّته.'],[
+ 'In this hadith, the Prophet ﷺ tells his companions to pray as they saw him pray.',
+ 'Dans ce hadith, le Prophète ﷺ demande à ses compagnons de prier comme ils l’ont vu prier.',
+ 'وفي هذا الحديث، يأمر النبي ﷺ أصحابه أن يصلّوا كما رأوه يصلّي.'],
+ 'https://sunnah.com/bukhari:631',['Sahih al-Bukhari 631','Sahih al-Bukhari 631','صحيح البخاري، حديث ٦٣١'],false);
+results.after(guide);
 const targets=all('summary,h3,.cta h2',panel);
 const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u064b-\u065f]/g,'');
 function filter(){
