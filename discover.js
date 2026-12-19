@@ -347,18 +347,22 @@ openReaders.onclick=()=>jump(readerTitle);
 quick.lastElementChild.before(openReaders);
 const status=add('p','reader-status');
 status.setAttribute('role','status');
-const empty=['No replies yet. You can send the first question below.','Pas encore de réponse. Vous pouvez poser une question ci-dessous.','لا توجد إجابات بعد. يمكنك طرح سؤال أدناه.'];
+const empty=['No replies yet. You can ask a question below.','Pas encore de réponse. Vous pouvez poser une question ci-dessous.','لا توجد إجابات بعد. يمكنك طرح سؤال أدناه.'];
 let notice=empty;
-ui.push(()=>status.textContent=tr(notice));
-let loaded=false;
+ui.push(()=>{
+ status.textContent=tr(notice);
+ for(const author of all('.reply-author',replies))author.textContent=tr(['Yasser’s reply','Réponse de Yasser','ردّ ياسر']);
+});
+let requestId=0;
 readers.ontoggle=async()=>{
- if(!readers.open||loaded)return;
- loaded=true;
+ if(!readers.open)return;
+ const request=++requestId;
  status.textContent='…';replies.replaceChildren(status);
  try{
-  const response=await fetch('./answers.json',{credentials:'omit',cache:'no-cache',referrerPolicy:'no-referrer'});
+  const response=await window.readPublicReplies();
   if(!response.ok)throw Error();
   const entries=await response.json();
+  if(request!==requestId)return;
   if(!Array.isArray(entries))throw Error();
   const cards=[];
   for(const record of entries){
@@ -369,13 +373,13 @@ readers.ontoggle=async()=>{
    q.textContent=record.question;answer.textContent=record.answer;
    const author=add('small','');
    const name=()=>author.textContent=tr(['Yasser’s reply','Réponse de Yasser','ردّ ياسر']);
-   ui.push(name);name();
+   author.className="reply-author";name();
    card.append(q,author,answer);cards.push(card);
   }
   if(cards.length)replies.replaceChildren(...cards);
   else{notice=empty;status.textContent=tr(notice)}
  }catch{
-  loaded=false;
+  if(request!==requestId)return;
   notice=['Couldn’t load replies. Reopen this section to retry.','Chargement impossible. Rouvrez cette rubrique pour réessayer.','تعذّر تحميل الإجابات. أعد فتح القسم للمحاولة مجددًا.'];
   status.textContent=tr(notice);
  }

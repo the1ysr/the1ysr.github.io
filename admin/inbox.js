@@ -25,20 +25,34 @@ function clear(){
 }
 const publicationTag='[Anonymous public reply allowed]\n';
 const privateTag='[Private question]\n';
-const repo='https://github.com/the1ysr/the1ysr.github.io';
+
 function composer(card,question){
  const allowed=question.body.startsWith(publicationTag);
  const text=allowed?question.body.slice(publicationTag.length):question.body.startsWith(privateTag)?question.body.slice(privateTag.length):question.body;
  const body=el('p',text);body.dir='auto';
  card.append(body);
  if(!allowed){card.append(el('small','Private · No permission to publish'));return}
- const start=el('button','Reply anonymously');
- card.append(el('small','Anonymous public reply allowed'),start);
+ const qid=question.id;
+ const live=!!question.reply;
+ const action=live?'Edit reply':'Reply anonymously';
+ const start=el('button',action);
+ card.append(el('small',live?'Published · Visible to everyone':'Anonymous public reply allowed'),start);
+ if(live){
+  const remove=el('button','Unpublish');
+  remove.onclick=async()=>{
+   if(!window.confirm('Remove this question and answer from the public page? The original stays in your inbox.'))return;
+   remove.disabled=start.disabled=true;
+   const {error,data}=await client.rpc('profile_reply',{qid,operation:'remove',prompt:null,response:null});
+   if(error||!data){remove.disabled=start.disabled=false;msg('Could not unpublish. Please try again.');return}
+   await refresh();msg('Reply removed from the public page.');
+  };
+  card.append(' ',remove);
+ }
  const editor=el('div','');editor.className='compose';editor.hidden=true;card.append(editor);
- start.onclick=()=>{editor.hidden=!editor.hidden;start.textContent=editor.hidden?'Reply anonymously':'Close editor';if(!editor.hidden)prompt.focus()};
- const hint=el('p','Write a public version in your own words. Leave out names, contact details and anything that could identify someone. Only the two fields below will go to GitHub.');
+ start.onclick=()=>{editor.hidden=!editor.hidden;start.textContent=editor.hidden?action:'Close editor';if(!editor.hidden)prompt.focus()};
+ const hint=el('p','Write a public version in your own words. Leave out names, contact details and anything that could identify someone. Only these two fields appear on the site.');
  const prompt=el('textarea',''),reply=el('textarea','');
- prompt.rows=3;reply.rows=6;
+ prompt.value=question.prompt||'';reply.value=question.reply||'';prompt.rows=3;reply.rows=6;
  prompt.maxLength=1500;reply.maxLength=4500;
  prompt.dir=reply.dir='auto';
  const a=el('label','Public question'),b=el('label','Your answer');
@@ -54,43 +68,41 @@ function composer(card,question){
   if(!question||!answer){err.textContent='Enter a public question and your reply.';return}
   if(/@|(?:\d[ \-().]*){9,}/u.test(question+' '+answer)){err.textContent='Remove potential contact information before publishing.';return}
   const heading=el('h3',question),response=el('p',answer);heading.dir=response.dir='auto';
-  const warning=el('p','This will be public, including in GitHub history. Check both texts for identifying details. On GitHub, choose Commit changes and confirm on main to publish. Archive the original here afterward.');
+  const warning=el('p','Anyone can read this question and answer under Discover Islam → Questions from readers.');
   const confirm=el('input','');confirm.type='checkbox';
   const label=el('label',' I checked both texts and removed identifying details.');label.prepend(confirm);
-  const next=el('button','Continue to GitHub');next.className='primary';next.disabled=true;
+  const next=el('button',live?'Publish changes':'Publish reply');next.className='primary';next.disabled=true;
   confirm.onchange=()=>{next.disabled=!confirm.checked};
-  const value=JSON.stringify({question,answer},null,2);
-  const filename='_data/replies/q'+Date.now()+'-'+crypto.randomUUID().slice(0,8)+'.json';
-  const url=new URL(repo+'/new/main');
-  url.searchParams.set('filename',filename);
-  url.searchParams.set('value',value);
-  const backup=el('button','Copy public text as JSON');
-  backup.className='secondary';
-  backup.onclick=async()=>{try{await navigator.clipboard.writeText(value);backup.textContent='Copied'}catch{backup.textContent='Select the text below to copy';const code=el('textarea',value);code.readOnly=true;review.append(code);code.select()}};
-  next.onclick=()=>{
-   if(!confirm.checked)return;
-   if(url.href.length>7000){url.searchParams.delete('value');err.textContent='Long reply. Copy the JSON below and paste it into the GitHub editor.'}
-   window.open(url.href,'_blank','noopener,noreferrer');
+  next.onclick=async()=>{
+   if(!confirm.checked||!next.isConnected)return;
+   next.disabled=confirm.disabled=prompt.disabled=reply.disabled=preview.disabled=true;
+   next.textContent='Publishing…';
+   const {data,error}=await client.rpc('profile_reply',{qid,operation:'publish',prompt:question,response:answer});
+   if(error||!data){
+    next.disabled=confirm.disabled=prompt.disabled=reply.disabled=preview.disabled=false;
+    next.textContent='Try again';err.textContent='Could not publish. Your draft is still here.';return;
+   }
+   await refresh();msg('Published under Discover Islam → Questions from readers.');
   };
-  review.append(el('small','PUBLIC PREVIEW'),heading,el('small','Yasser’s reply'),response,warning,label,next,backup,el('small','If GitHub opens a blank file, paste the copied JSON. File path: '+filename));
+  review.append(el('small','PUBLIC PREVIEW'),heading,el('small','Yasser’s reply'),response,warning,label,next);
  };
 }
-
 function showQuestions(){
  const n=items.filter(q=>!q.done).length;
+ $('published').textContent='Published ('+items.filter(q=>q.reply).length+')';$('published').setAttribute('aria-pressed',archived==='published');
  $('active').textContent='Inbox ('+n+')';$('archived').textContent='Archived ('+(items.length-n)+')';
- $('active').setAttribute('aria-pressed',!archived);$('archived').setAttribute('aria-pressed',archived);
+ $('active').setAttribute('aria-pressed',!archived);$('archived').setAttribute('aria-pressed',archived===true);
  const query=$('search').value.trim().toLowerCase();
  const list=$('list');list.replaceChildren();
- for(const q of items.filter(q=>q.done===archived&&q.body.toLowerCase().includes(query))){
+ for(const q of items.filter(q=>(archived==='published'?!!q.reply:q.done===archived)&&[q.body,q.prompt,q.reply].some(v=>v?.toLowerCase().includes(query)))){
   const card=document.createElement('section'),row=document.createElement('div');row.className='row';
   const date=el('time',new Date(q.created).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Casablanca'}));
   const button=el('button',archived?'Restore':'Archive');
   button.onclick=async()=>{button.disabled=true;const {error}=await client.rpc('profile_mark',{question_id:q.id,archived:!q.done});if(error){button.disabled=false;msg('Could not update this question. Try again.')}else await refresh()};
   row.append(date,button);card.append(row);composer(card,q);list.append(card)
  }
- if(!list.children.length)list.append(el('section',query?'No matching questions.':archived?'No archived questions.':'No questions yet.'));
- if(items.length===1000)list.append(el('small','Showing the latest 1,000 questions.'));
+ if(!list.children.length)list.append(el('section',query?'No matching questions.':archived==='published'?'No published replies yet.':archived?'No archived questions.':'No questions yet.'));
+ if(items.length>=1000)list.append(el('small','Showing the latest 1,000 questions and all published replies.'));
 }
 function render({questions,stats}){
  items=questions;const total=stats.reduce((sum,v)=>sum+v.n,0);$('total').textContent=total.toLocaleString();
@@ -116,7 +128,7 @@ async function refresh(){
 }
 $('setup').onclick=()=>display('setup');$('reset').onclick=()=>display('reset');
 $('cancel').onclick=()=>mode==='change'?refresh():display('login');$('change').onclick=()=>display('change');
-$('refresh').onclick=refresh;$('active').onclick=()=>{archived=false;showQuestions()};$('archived').onclick=()=>{archived=true;showQuestions()};$('search').oninput=showQuestions;
+$('published').onclick=()=>{archived='published';showQuestions()};$('refresh').onclick=refresh;$('active').onclick=()=>{archived=false;showQuestions()};$('archived').onclick=()=>{archived=true;showQuestions()};$('search').oninput=showQuestions;
 $('out').onclick=async()=>{clear();display('login');const {error}=await auth.signOut({scope:'local'});if(error){msg('Could not sign out. Check your connection.');$('out').hidden=false}};
 $('login').onsubmit=async e=>{
  e.preventDefault();const email=$('email').value.trim(),password=$('pass').value,redirectTo=location.origin+'/admin/';

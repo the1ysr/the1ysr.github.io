@@ -7,10 +7,10 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://fdjifnxsblcsxovzjobn.supabase.co; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Yasser | Private inbox</title>
-<link rel="stylesheet" href="style.css?v=qa1">
+<link rel="stylesheet" href="style.css?v=qa2">
 <script defer src="supabase.js"></script>
 <script defer src="config.js"></script>
-<script defer src="inbox.js?v=qa1"></script>
+<script defer src="inbox.js?v=qa2"></script>
 </head>
 <body><main>
 <header><a href="/">Yasser.</a><span>Private dashboard</span><button id="out" hidden>Sign out</button></header>
@@ -32,7 +32,7 @@
 <div class="grid"><section><small>Page views</small><strong id="total"></strong><div id="pages"></div></section>
 <section><small>Countries</small><div id="countries"></div></section></div>
 <div class="row"><h2>Anonymous questions</h2><input id="search" placeholder="Search questions" aria-label="Search questions" type="search"></div>
-<nav><button id="active"></button> <button id="archived"></button></nav>
-<p class="notice">Only questions with permission can receive a public reply. <a href="https://github.com/the1ysr/the1ysr.github.io/tree/main/_data/replies" target="_blank" rel="noopener noreferrer">Manage published replies on GitHub</a>. Deleting a reply removes it from the site after deployment. Its history remains public.</p><div id="list"></div><button id="change" class="secondary">Change password</button>
+<nav><button id="active"></button> <button id="published"></button> <button id="archived"></button></nav>
+<p class="notice">You can answer questions marked for public replies. Review both texts before publishing. Archiving only changes your inbox. Use Unpublish to remove a reply from the site.</p><div id="list"></div><button id="change" class="secondary">Change password</button>
 </div>
 </main></body></html>
