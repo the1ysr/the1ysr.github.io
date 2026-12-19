@@ -12,3 +12,11 @@ label input{display:block;width:100%;font-size:16px;margin-top:6px;padding:12px}
 section article{padding-top:10px}time{color:#d6bd93;font-size:13px}
 button:disabled{opacity:.6}#search{margin-bottom:10px}#change{margin:18px 0}
 @media (max-width:520px){#access{margin:4vh auto;padding:20px}main{padding:16px}header a:first-child{font-size:27px}}
+#list section{max-height:none;overflow-wrap:anywhere}
+#list section>small{display:block;margin-bottom:10px}
+.compose{margin-top:16px;border-top:1px solid #514932}
+.compose textarea{display:block;border:1px solid #716449;border-radius:9px;background:#171914;color:inherit;font:16px/1.5 system-ui;padding:12px;margin:6px 0 16px;width:100%;resize:vertical}
+.compose p,.notice{font:15px/1.6 system-ui;color:#d6cfbd}
+.compose small{display:block;margin:12px 0}
+.compose h3{white-space:pre-wrap}
+.compose input{accent-color:#dbbd85}

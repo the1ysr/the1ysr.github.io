@@ -10,7 +10,8 @@ send:['Send','Envoyer','إرسال'],info:['Sources and privacy','Sources et con
 admin:['Owner sign-in','Accès propriétaire','دخول صاحب الموقع'],
 source:['Quran text via QuranEnc. English by Saheeh International, French by Muhammad Hamidullah. Hadith excerpts with translations of the meaning. Tap a reference for the full text.','Texte coranique de QuranEnc. Traductions de Saheeh International et de Muhammad Hamidullah. Extraits de hadiths et traduction du sens. Ouvrez les références pour lire les textes complets.','نص القرآن من موسوعة القرآن الكريم، والترجمتان الإنجليزية والفرنسية لصحيح إنترناشونال ومحمد حميد الله. الأحاديث منها مقتطفات مع ترجمة المعاني. اضغط على المرجع لقراءة النص الكامل.'],
 privacy:['This site counts page views by date and country without tracking individual visitors. Your language and theme stay on this device. The inbox keeps the question and submission time separately from visit counts. Hosting providers process connection data.','Le site compte les pages vues par jour et par pays sans suivre les visiteurs individuellement. La langue et le thème restent sur cet appareil. Les questions et leur date restent séparées des statistiques. Les hébergeurs traitent les données de connexion.','يحصي الموقع المشاهدات حسب اليوم والبلد دون تتبع الأفراد. تُحفظ اللغة والمظهر على جهازك. تُخزّن الأسئلة وتاريخ إرسالها بمعزل عن الإحصاءات. تعالج خدمات الاستضافة بيانات الاتصال.'],
-explain:['Only Yasser can read your question. No name or email required. Leave out identifying details. This inbox is one-way.','Seul Yasser peut lire votre question. Aucun nom ni e-mail requis. Évitez les détails personnels. Cette boîte ne permet pas de réponse directe.','ياسر وحده يقرأ سؤالك. لا حاجة إلى اسم أو بريد إلكتروني. تجنب التفاصيل التي تكشف هويتك. لا يمكن الرد عليك مباشرة.'],
+explain:['No name or email needed. Please leave out identifying details. Your question stays in my private inbox unless you choose the option below.','Aucun nom ni e-mail requis. Évitez les détails qui permettent de vous identifier. Votre question reste privée sauf si vous cochez la case ci-dessous.','لا حاجة إلى اسم أو بريد إلكتروني. تجنّب ذكر أي تفاصيل تكشف هويتك. يبقى سؤالك خاصًا إلا إذا اخترت السماح بالنشر أدناه.'],
+allowReply:['Yasser can share an anonymous version of my question and his answer publicly on this site and in its GitHub history. I’ll check Questions from readers for a reply.','J’autorise Yasser à publier une version anonyme de ma question et sa réponse sur ce site et dans son historique GitHub. Je consulterai les questions des lecteurs pour voir sa réponse.','أوافق على أن ينشر ياسر نسخة من سؤالي دون ذكر هويتي مع إجابته على الموقع وفي سجلّ GitHub العام. سأراجع قسم أسئلة القرّاء للاطّلاع على الرد.'],
 placeholder:['Your question…','Votre question…','اكتب سؤالك هنا…'],sent:['Question sent. Thank you!','Question envoyée. Merci !','وصل سؤالك. شكرًا لك!'],fail:['Could not send. Please try again.','Échec de l’envoi. Réessayez.','تعذّر الإرسال. حاول مجددًا.'],wait:['Please wait before sending again.','Patientez avant de renvoyer.','انتظر قليلًا قبل إعادة الإرسال.'],
 light:['Use light mode','Activer le thème clair','المظهر الفاتح'],dark:['Use dark mode','Activer le thème sombre','المظهر الداكن'],close:['Close','Fermer','إغلاق'],
 note:['','Traduction automatique des articles. Consultez l’original pour vérifier les citations.','ترجمة آلية للمقالات. راجع النص الأصلي للتحقق من الاقتباسات.'],
@@ -46,7 +47,7 @@ const cache={en:{}};
 async function language(next){
  const ticket=++seq,sel=$('#language'),note=$('#translateNote');
  try{
- if(!cache[next]){const r=await fetch('./'+next+'.json');if(!r.ok)throw Error();cache[next]=await r.json()}
+ if(!cache[next]){const r=await fetch('./'+next+'.json?v=reading2');if(!r.ok)throw Error();cache[next]=await r.json()}
  if(seq!==ticket)return;
  lang=next;index=languages.indexOf(lang);sel.value=lang;root.lang=lang;root.dir=lang==='ar'?'rtl':'ltr';save('language',lang);
  const dict=cache[lang];
@@ -66,13 +67,20 @@ const dlg=$('#inbox'),form=dlg.querySelector('form'),field=$('textarea'),out=$('
 $('#ask').onclick=$('#ask2').onclick=()=>{out.textContent='';dlg.showModal();field.focus()};
 $('#close').onclick=()=>dlg.close();
 field.oninput=()=>{field.setCustomValidity('');out.textContent=''};
+const consent=form.elements.allowReply;
+const publicTag='[Anonymous public reply allowed]\n';
+const privateTag='[Private question]\n';
+const limit=()=>{field.maxLength=1500-(consent.checked?publicTag:privateTag).length;field.setCustomValidity('')};
+consent.onchange=limit;limit();
 form.onsubmit=async e=>{
  e.preventDefault();if(send.disabled)return;
  if(!field.value.trim()){field.setCustomValidity(t('placeholder'));field.reportValidity();return}
- send.disabled=true;field.readOnly=true;out.textContent='…';
- try{const r=await post('/ask',{body:field.value.trim(),website:form.elements.website.value});
+ const body=(consent.checked?publicTag:privateTag)+field.value.trim();
+ if(body.length>1500){field.setCustomValidity(['Please shorten your question.','Veuillez raccourcir votre question.','يرجى اختصار السؤال.'][index]);field.reportValidity();return}
+ send.disabled=true;consent.disabled=true;field.readOnly=true;out.textContent='…';
+ try{const r=await post('/ask',{body,website:form.elements.website.value});
  const reply=await r.json();if(!r.ok||!reply.ok){out.textContent=t(reply.wait?'wait':'fail');return}
- form.reset();out.textContent=t('sent')
- }catch{out.textContent=t('fail')}finally{send.disabled=false;field.readOnly=false}
+ form.reset();limit();out.textContent=t('sent')
+ }catch{out.textContent=t('fail')}finally{consent.disabled=false;send.disabled=false;field.readOnly=false}
 };
 })();

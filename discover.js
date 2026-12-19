@@ -280,6 +280,116 @@ coin.append(add('div','reading-label',['Historical evidence','Témoignage histor
  link('https://collections.qm.org.qa/en/objects/umayyad-dinar-g1',['View at Qatar Museums','Voir sur le site de Qatar Museums','شاهد الدينار في متاحف قطر']),
  link('https://quran.com/9/33',quran.map(x=>x+' 9:33')),link('https://quran.com/112/1-3',quran.map(x=>x+' 112:1–3')));
 topics[2].querySelector('.body').append(coin);
+// The original headings and text nodes stay attached to the language switcher.
+const basics=chapters[0],whyPanel=chapters[2],faqPanel=chapters[5];
+basics.classList.add('basics');
+whyPanel.classList.add('reasons');
+const list=whyPanel.querySelector('ul');
+for(const li of all(':scope > li',list)){
+ while(li.nextElementSibling&&!li.nextElementSibling.matches('li'))li.append(li.nextElementSibling);
+}
+const faqBody=faqPanel.querySelector('.body');
+const afterlife=faqBody.querySelector('#afterlife-faq');
+const stages=all(':scope > .body > details',afterlife);
+if(stages.length===20)afterlife.after(stages.pop());
+const questions=all(':scope > details',faqBody);
+function divide(node,labels){
+ if(node)node.before(add('div','chapter-group subgroup',labels));
+}
+divide(questions[0],['Belief and worship','La foi et l’adoration','العقيدة والعبادة']);
+divide(afterlife,['Life after death','La vie après la mort','الحياة بعد الموت']);
+divide(stages[0],['From death to judgment','De la mort au jugement','من الموت إلى الحساب']);
+divide(stages[10],['Paradise and Hell','Le Paradis et l’Enfer','الجنة والنار']);
+divide(stages[13],['Mercy and accountability','La miséricorde et la responsabilité','الرحمة والحساب']);
+divide(questions[5],['Everyday questions','Au quotidien','أسئلة من الحياة اليومية']);
+divide(questions[8],['Women, marriage and family','Les femmes, le mariage et la famille','المرأة والزواج والأسرة']);
+divide(questions.at(-1),['Celebrations','Les fêtes','الأعياد']);
+const closing=panel.querySelector('.cta');
+divide(closing,['Taking the first step','Faire le premier pas','الخطوة الأولى']);
+const quick=add('div','reading-nav');
+for(const [target,words] of [
+ [basics,groups[0]],[evidence,groups[1]],[faqPanel,['Common questions','Questions fréquentes','الأسئلة الشائعة']],[closing,['Becoming Muslim','Devenir musulman','الدخول في الإسلام']]
+]){
+ const b=add('button','',words);
+ b.onclick=()=>jump(target.querySelector('summary,h2'));
+ quick.append(b);
+}
+guide.before(quick);
+for(const item of [...chapters,...topics,...questions,...stages,...all('.cta',panel)]){
+ if(item.textContent.length<1400)continue;
+ const dest=item.querySelector('summary,h2');
+ const up=add('button','return-link',['↑ Back to the heading','↑ Revenir au titre','↑ العودة إلى العنوان']);
+ up.onclick=()=>jump(dest);
+ (item.querySelector('.body')||item).append(up);
+}
+for(const card of guide.children){
+ const stamp=add('div','guide-emblem');
+ stamp.setAttribute('aria-hidden','true');
+ const glyph=card===guide.firstElementChild
+ ?'M4 6Q10 4 16 9Q22 4 28 6V25Q22 23 16 27Q10 23 4 25ZM16 9V27M8 11L12 12M8 15L12 16M20 12L24 11M20 16L24 15'
+ :'M6 6H26Q29 6 29 9V21Q29 24 26 24H15L8 29V24H6Q3 24 3 21V9Q3 6 6 6ZM9 12H23M9 17H19';
+ stamp.innerHTML='<svg viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="'+glyph+'"/></svg>';
+ card.prepend(stamp);
+}
+
+// Only reviewed public entries are served by the static site.
+const readers=add('details','reader-questions');
+const readerTitle=add('summary','',['Questions from readers','Questions des lecteurs','أسئلة القرّاء']);
+const replies=add('div','reader-answers');
+const askReader=add('button','ask-reader',['Ask anonymously','Poser une question anonyme','اسأل دون ذكر اسمك']);
+askReader.onclick=()=>document.querySelector('#ask').click();
+const readerBody=add('div','body');
+readerBody.append(replies,askReader);
+readers.append(readerTitle,readerBody);
+faqPanel.after(readers);
+const openReaders=add('button','',['Reader Q&A','Questions des lecteurs','أسئلة القرّاء']);
+openReaders.onclick=()=>jump(readerTitle);
+quick.lastElementChild.before(openReaders);
+const status=add('p','reader-status');
+status.setAttribute('role','status');
+const empty=['No replies yet. You can send the first question below.','Pas encore de réponse. Vous pouvez poser une question ci-dessous.','لا توجد إجابات بعد. يمكنك طرح سؤال أدناه.'];
+let notice=empty;
+ui.push(()=>status.textContent=tr(notice));
+let loaded=false;
+readers.ontoggle=async()=>{
+ if(!readers.open||loaded)return;
+ loaded=true;
+ status.textContent='…';replies.replaceChildren(status);
+ try{
+  const response=await fetch('./answers.json',{credentials:'omit',cache:'no-cache',referrerPolicy:'no-referrer'});
+  if(!response.ok)throw Error();
+  const entries=await response.json();
+  if(!Array.isArray(entries))throw Error();
+  const cards=[];
+  for(const record of entries){
+   if(typeof record?.question!=='string'||typeof record.answer!=='string'||!record.question.trim()||!record.answer.trim())continue;
+   const card=add('article','public-answer');
+   const q=add('h3',''),answer=add('p','');
+   q.dir=answer.dir='auto';
+   q.textContent=record.question;answer.textContent=record.answer;
+   const author=add('small','');
+   const name=()=>author.textContent=tr(['Yasser’s reply','Réponse de Yasser','ردّ ياسر']);
+   ui.push(name);name();
+   card.append(q,author,answer);cards.push(card);
+  }
+  if(cards.length)replies.replaceChildren(...cards);
+  else{notice=empty;status.textContent=tr(notice)}
+ }catch{
+  loaded=false;
+  notice=['Couldn’t load replies. Reopen this section to retry.','Chargement impossible. Rouvrez cette rubrique pour réessayer.','تعذّر تحميل الإجابات. أعد فتح القسم للمحاولة مجددًا.'];
+  status.textContent=tr(notice);
+ }
+};
+
+const readLink=add('button','return-link',['Read public replies','Voir les réponses publiques','اقرأ الإجابات المنشورة']);
+readLink.type='button';
+readLink.onclick=()=>{
+ document.querySelector('#inbox').close();
+ location.hash='islam';
+ requestAnimationFrame(()=>{if(panel.hidden)window.addEventListener('hashchange',()=>jump(readerTitle),{once:true});else jump(readerTitle)});
+};
+document.querySelector('#inbox form').append(readLink);
+targets.push(readerTitle);
 const refresh=()=>ui.forEach(fn=>fn());
 new MutationObserver(refresh).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 refresh();

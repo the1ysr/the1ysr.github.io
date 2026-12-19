@@ -48,3 +48,79 @@ main .reading .ref-links{display:flex;flex-wrap:wrap;gap:6px 18px}
  #islam-panel .proof>summary{font-size:18px}
  main p.reading,.coin-study{padding:13px;font-size:17px}
 }
+
+/* Discover Islam */
+#islam-panel{--rule:color-mix(in srgb,var(--gold) 23%,transparent);--wash:color-mix(in srgb,var(--gold) 6%,transparent);--space:clamp(18px,3vw,36px)}
+#islam-panel>h2{font-size:clamp(34px,4.5vw,48px);letter-spacing:-.025em;line-height:1.15;margin-bottom:14px}
+#islam-panel .study-search{border-radius:32px;padding-inline:22px;background:var(--panel)}
+.reading-nav{clear:both;display:flex;gap:6px 26px;flex-wrap:wrap;border-block:1px solid var(--line);padding-block:10px;margin-block:6px 16px}
+.reading-nav button,.return-link{border:0;background:none;font:500 14px/1.55 system-ui;color:var(--gold);padding:5px 0;cursor:pointer;text-align:start}
+.reading-nav button:after{content:' ↓';margin-inline-start:4px}
+:is(.reading-nav button,.return-link):hover{text-decoration:underline;text-underline-offset:5px}
+#islam-panel .source-guide>div{position:relative;isolation:isolate;overflow:hidden;padding:clamp(18px,2.6vw,30px)!important;background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 8%,transparent),transparent 62%),var(--panel)!important}
+.source-guide>div:before{content:"";position:absolute;inset-block-start:-38px;inset-inline-end:-36px;width:160px;height:160px;color:var(--accent);background:currentColor;opacity:.14;z-index:-1;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80' width='60' height='60'%3E%3Cg fill='none' stroke='black' stroke-width='1.2'%3E%3Cpath d='M40 3 51 14 66 14 66 29 77 40 66 51 66 66 51 66 40 77 29 66 14 66 14 51 3 40 14 29 14 14 29 14Z M40 14 66 40 40 66 14 40Z M22 22H58V58H22Z'/%3E%3C/g%3E%3C/svg%3E");mask-size:60px;mask-repeat:repeat}
+.guide-emblem{color:var(--accent);margin-bottom:10px;line-height:1}
+.source-guide h3{font-size:clamp(22px,2.6vw,28px)!important}
+.source-guide p{font-size:17px}
+.source-guide p:last-of-type{color:var(--muted);font-size:16px}
+#islam-panel .source-tip{text-align:center;font-style:italic}
+#islam-panel .chapter-group{margin:36px 0 14px;letter-spacing:.16em}
+#islam-panel .chapter-group:before{content:'';width:8px;height:8px;border:1px solid currentColor;transform:rotate(45deg)}
+#islam-panel .subgroup{margin-top:22px;font-size:11px}
+#islam-panel>details{border-radius:15px}
+#islam-panel>details>summary{font-size:clamp(20px,2.5vw,26px);line-height:1.3;padding-block:17px}
+#islam-panel details[open]>summary{color:var(--gold);background:var(--wash);border-radius:12px 12px 0 0;border-bottom:1px solid var(--rule);margin-bottom:20px}
+#islam-panel>details>.body{padding:0 var(--space) 22px}
+#islam-panel :is(.body,.cta){line-height:1.72;text-wrap:pretty}
+#islam-panel :is(.body,.cta)>:is(p,ul,ol,h3,.callout,.coin-study){max-width:80ch;margin-inline:auto}
+#islam-panel .body :is(ul,ol){padding-inline:1.3em 0}
+#islam-panel .body li{margin-bottom:10px}
+#islam-panel .body li::marker{color:var(--gold)}
+#islam-panel .body h3{line-height:1.4;font-size:clamp(21px,2.2vw,25px)}
+#islam-panel .body .callout,#islam-panel .coin-study{background:var(--wash);padding:clamp(14px,2vw,24px);border:1px solid var(--rule);border-radius:12px}
+#islam-panel details.sub{border:1px solid var(--line);background:transparent;margin-bottom:9px}
+#islam-panel details.sub>summary{padding-block:15px;padding-inline:19px 44px;line-height:1.4;font-size:20px}
+#islam-panel details.sub:not([open]):hover{border-color:var(--gold);background:var(--wash)}
+#islam-panel details.proof>summary{font-size:22px}
+#islam-panel .basics ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));padding:0;gap:10px;counter-reset:belief}
+#islam-panel .basics ul p{grid-column:1/-1;margin:0}
+#islam-panel .basics li{display:flex;gap:14px;background:var(--wash);padding:16px;border-radius:10px;margin:0;line-height:1.5}
+#islam-panel .basics li:before{counter-increment:belief;content:counter(belief,decimal-leading-zero);color:var(--gold);font:normal 19px/1.4 Georgia}
+#islam-panel .reasons ul{list-style:none;padding:0}
+#islam-panel .reasons li{padding-block:18px 6px;border-top:1px solid var(--rule)}
+#islam-panel .reasons li>strong:first-child{display:block;color:var(--gold);font:normal 24px/1.4 Georgia,serif;margin-bottom:8px}
+#islam-panel .reasons li>p{margin-top:14px}
+#islam-panel p.reading{padding:19px clamp(16px,2.3vw,28px);margin-block:20px;font-size:clamp(18px,2vw,21px);line-height:1.65;border-color:transparent;border-inline-start-color:var(--accent)}
+#islam-panel p.reading:hover{border-color:var(--accent)}
+#islam-panel .reading-label:after{content:'';width:34px;height:1px;background:currentColor;opacity:.55}
+#islam-panel .cta{padding:var(--space);border-radius:16px;background:linear-gradient(140deg,var(--wash),transparent 45%),var(--panel)}
+#islam-panel .cta h2{font-size:clamp(25px,3vw,33px);line-height:1.3;text-align:center;margin-bottom:22px;color:var(--gold)}
+#islam-panel .cta .shahada{border-block:1px solid var(--rule);margin-block:24px;padding:22px 6%;text-align:center;font:normal clamp(21px,2.6vw,27px)/1.6 Georgia,serif;color:var(--gold)}
+#islam-panel .return-link{display:block;margin:18px auto 0}
+#islam-panel :is(h2,h3,summary):focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+html[dir=rtl] #islam-panel :is(.chapter-group,h2,h3,.reading-label,.source-tip,p.reading){letter-spacing:0;font-style:normal}
+html[dir=rtl] #islam-panel .source-guide p{font-size:19px}
+@media(max-width:700px){
+ #islam-panel .reading-nav{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
+ #islam-panel .source-guide{grid-template-columns:1fr!important}
+ #islam-panel .source-guide>div{padding:16px!important}
+ .guide-emblem{position:absolute;inset-inline-end:14px;top:17px}
+ .source-guide h3{padding-inline-end:36px}
+ #islam-panel>details>.body{padding-inline:14px}
+ #islam-panel details.sub>.body{padding-inline:9px}
+ #islam-panel details.sub>summary{padding-inline:11px 34px;font-size:18px}
+ #islam-panel details.sub:has(details)>.body{padding-inline:0}
+ #islam-panel details.sub:has(details)>.body>p{padding-inline:10px}
+ #islam-panel details.sub:has(details){border-inline:none}
+ #islam-panel .chapter-group{letter-spacing:.09em}
+ #islam-panel .study-search{font-size:16px}
+}
+#inbox .share-choice{display:flex;align-items:flex-start;gap:10px;font:14px/1.55 system-ui;color:var(--muted);margin-bottom:18px;cursor:pointer}
+.share-choice input{margin:4px 0;accent-color:var(--gold);flex:none}
+#inbox{max-height:92dvh;overflow:auto}
+#islam-panel .reader-questions>summary:before{content:'?';display:grid;place-items:center;width:42px;flex:none;height:42px;color:var(--gold);background:var(--wash);border-radius:50%}
+#islam-panel .public-answer{border-inline-start:2px solid var(--gold);padding-inline:18px;margin-block:20px;overflow-wrap:anywhere}
+#islam-panel .public-answer h3{margin:0 0 10px;padding:0;border:0;color:var(--parch);font-size:21px}
+.public-answer small{color:var(--gold);font:14px/1.5 system-ui}
+.public-answer p,.public-answer h3{white-space:pre-wrap;text-align:start}
+#islam-panel .ask-reader{cursor:pointer;background:var(--gold);color:var(--ink);margin-top:10px}
