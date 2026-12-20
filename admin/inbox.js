@@ -21,7 +21,7 @@ function display(next){
  msg(mode==='setup'?'Use your owner email. Open the verification link in this browser.':'');
 }
 function clear(){
- ++generation;items=[];$('list').replaceChildren();$('pages').replaceChildren();$('countries').replaceChildren();$('total').textContent='';$('search').value='';$('out').hidden=true;
+ ++generation;sessions=[];$('history').replaceChildren();$('more').hidden=true;items=[];$('list').replaceChildren();$('pages').replaceChildren();$('countries').replaceChildren();$('total').textContent='';$('search').value='';$('out').hidden=true;
 }
 const publicationTag='[Anonymous public reply allowed]\n';
 const privateTag='[Private question]\n';
@@ -104,7 +104,47 @@ function showQuestions(){
  if(!list.children.length)list.append(el('section',query?'No matching questions.':archived==='published'?'No published replies yet.':archived?'No archived questions.':'No questions yet.'));
  if(items.length>=1000)list.append(el('small','Showing the latest 1,000 questions and all published replies.'));
 }
-function render({questions,stats}){
+let sessions=[],limit=10;
+function preferences(value){
+ const box=$('exclude'),note=$('exclusion-message');
+ try{
+  const key='profile.exclude';
+  if(value!==undefined||localStorage.getItem(key)===null)localStorage.setItem(key,value===false?'no':'yes');
+  box.checked=localStorage.getItem(key)==='yes';
+  if(box.checked)sessionStorage.removeItem('profile.tab');
+  note.textContent=box.checked?'Your views here are ignored, even after sign-out. Open this dashboard once in each browser you use.':'This browser counts visits unless you use a tracking opt-out.';
+ }catch{box.checked=false;box.disabled=true;note.textContent='Browser storage is blocked. Exclusion could not be saved.'}
+}
+$('exclude').onchange=e=>preferences(e.target.checked);
+const time=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Casablanca',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+const day=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Casablanca',day:'numeric',month:'short',year:'numeric'});
+const regions=new Intl.DisplayNames(['en'],{type:'region'});
+function drawVisits(){
+ const box=$('history');box.replaceChildren();
+ const filter=$('filter').value;
+ const rows=sessions.filter(steps=>filter==='all'||(new Set(steps.map(s=>s.page)).size>1?'both':steps[0].page)===filter);
+ for(const steps of rows.slice(0,limit)){
+  const first=steps[0],date=new Date(first.at);
+  const row=el('article','');row.className='visit';
+  const country=first.country==='XX'?'Unknown':regions.of(first.country);
+  const info=el('div','');info.append(el('b',country),el('small',day.format(date)));
+  const route=el('div','');route.className='route';
+  for(const step of steps){
+   const instant=new Date(step.at);
+   const stamp=el('time',(day.format(date)!==day.format(instant)?day.format(instant)+' ':'')+time.format(instant));
+   stamp.dateTime=step.at;
+   const label=el('span',step.page==='about'?'About me':'Discover Islam');
+   const item=el('div','');item.append(stamp,label);route.append(item);
+  }
+  row.append(info,route);box.append(row);
+ }
+ if(!rows.length)box.append(el('p',sessions.length?'No matching visits.':'New visits will appear here. Use Refresh to check again.'));
+ $('more').hidden=rows.length<=limit;
+}
+$('filter').onchange=()=>{limit=10;drawVisits()};
+$('more').onclick=()=>{limit+=10;drawVisits()};
+function render({questions,stats,sessions:history=[]}){
+ preferences();sessions=history;drawVisits();
  items=questions;const total=stats.reduce((sum,v)=>sum+v.n,0);$('total').textContent=total.toLocaleString();
  const names=new Intl.DisplayNames(['en'],{type:'region'});
  for(const [field,id] of [['page','pages'],['country','countries']]){

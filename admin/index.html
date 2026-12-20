@@ -7,10 +7,10 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://fdjifnxsblcsxovzjobn.supabase.co; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Yasser | Private inbox</title>
-<link rel="stylesheet" href="style.css?v=qa2">
+<link rel="stylesheet" href="style.css?v=visits1">
 <script defer src="supabase.js"></script>
 <script defer src="config.js"></script>
-<script defer src="inbox.js?v=qa2"></script>
+<script defer src="inbox.js?v=visits1"></script>
 </head>
 <body><main>
 <header><a href="/">Yasser.</a><span>Private dashboard</span><button id="out" hidden>Sign out</button></header>
@@ -29,8 +29,12 @@
 <div id="panel" hidden>
 <div class="row"><h1>Overview</h1><button id="refresh">Refresh ↻</button></div>
 <small>LAST 30 DAYS · CASABLANCA TIME</small>
+<div class="exclude"><label><input id="exclude" type="checkbox"> Exclude this browser from page views</label><small id="exclusion-message"></small></div>
 <div class="grid"><section><small>Page views</small><strong id="total"></strong><div id="pages"></div></section>
 <section><small>Countries</small><div id="countries"></div></section></div>
+<div class="row"><h2>Recent visits</h2><select id="filter" aria-label="Filter visits"><option value="all">All visits</option><option value="both">Both pages</option><option value="about">About me only</option><option value="islam">Discover Islam only</option></select></div>
+<p class="notice">Casablanca time · Approximate country · Latest 200 visits in the last 30 days. A visit groups views in one tab until it closes or 30 minutes pass between views. Earlier totals have no timeline.</p>
+<div id="history"></div><button id="more" hidden>Show more visits</button>
 <div class="row"><h2>Anonymous questions</h2><input id="search" placeholder="Search questions" aria-label="Search questions" type="search"></div>
 <nav><button id="active"></button> <button id="published"></button> <button id="archived"></button></nav>
 <p class="notice">You can answer questions marked for public replies. Review both texts before publishing. Archiving only changes your inbox. Use Unpublish to remove a reply from the site.</p><div id="list"></div><button id="change" class="secondary">Change password</button>
