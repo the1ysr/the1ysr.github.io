@@ -124,3 +124,6 @@ html[dir=rtl] #islam-panel .source-guide p{font-size:19px}
 .public-answer small{color:var(--gold);font:14px/1.5 system-ui}
 .public-answer p,.public-answer h3{white-space:pre-wrap;text-align:start}
 #islam-panel .ask-reader{cursor:pointer;background:var(--gold);color:var(--ink);margin-top:10px}
+.bookmark{display:flex;gap:8px;justify-content:space-between;align-items:center;background:var(--soft);border-radius:12px;margin-bottom:12px;padding:10px 14px;border:1px solid var(--rule)}
+.bookmark button{color:var(--gold);text-align:start;cursor:pointer;border:0;background:none;padding:5px}
+.bookmark button:last-child{color:var(--muted);text-decoration:underline}

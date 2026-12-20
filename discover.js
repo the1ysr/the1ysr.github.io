@@ -393,6 +393,57 @@ readLink.onclick=()=>{
  requestAnimationFrame(()=>{if(panel.hidden)window.addEventListener('hashchange',()=>jump(readerTitle),{once:true});else jump(readerTitle)});
 };
 document.querySelector('#inbox form').append(readLink);
+// The bookmark stays in this browser. Store a paragraph and its parent topic.
+const book=add('div','bookmark'),resume=add('button',''),forget=add('button','',['Clear','Effacer','مسح']);
+book.append(resume,forget);
+quick.after(book);
+const chaptersList=all('summary,.cta h2',panel);
+const positions=all('.body p,.body h3,.body li,.cta p',panel);
+const key='islam.reading.v1';
+let saved;
+try{saved=JSON.parse(localStorage.getItem(key))}catch{}
+function showMark(){
+ const title=chaptersList[saved?.chapter];
+ book.hidden=!title||!positions[saved?.position];
+ if(!book.hidden)resume.textContent=tr(['Continue reading','Reprendre la lecture','متابعة القراءة'])+' · '+title.textContent.trim();
+}
+ui.push(showMark);
+let wait;
+forget.onclick=()=>{
+ clearTimeout(wait);saved=null;try{localStorage.removeItem(key)}catch{}showMark();
+};
+resume.onclick=()=>{
+ const item=positions[saved?.position];
+ if(!item)return;
+ for(let parent=item.parentElement;parent;parent=parent.parentElement)if(parent.matches('details'))parent.open=true;
+ item.tabIndex=-1;item.focus({preventScroll:true});item.scrollIntoView({block:'center'});
+};
+function bookmark(){
+ if(panel.hidden||document.querySelector('dialog[open]'))return;
+ const node=document.elementFromPoint(innerWidth/2,innerHeight*.46);
+ const container=node?.closest('details[open],.cta');
+ if(!container||!panel.contains(container)||container===readers)return;
+ const chapter=chaptersList.indexOf(container.querySelector(':scope>summary,:scope>h2'));
+ let anchor=node.closest('p,h3,li');
+ if(!anchor){
+  const y=innerHeight*.46;
+  let nearest=Infinity;
+  for(const block of container.querySelectorAll('p,h3,li')){
+   const rect=block.getBoundingClientRect();
+   if(!rect.height||rect.bottom<0||rect.top>innerHeight)continue;
+   const gap=Math.max(0,rect.top-y,y-rect.bottom);
+   if(gap<nearest){anchor=block;nearest=gap}
+  }
+ }
+ const position=positions.indexOf(anchor);
+ if(chapter<0||position<0)return;
+ saved={chapter,position};
+ try{localStorage.setItem(key,JSON.stringify(saved))}catch{}
+ showMark();
+}
+window.addEventListener('scroll',()=>{clearTimeout(wait);wait=setTimeout(bookmark,650)},{passive:true});
+window.addEventListener('pagehide',bookmark);
+
 targets.push(readerTitle);
 const refresh=()=>ui.forEach(fn=>fn());
 new MutationObserver(refresh).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});

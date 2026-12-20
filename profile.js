@@ -9,7 +9,7 @@ hadith:['Hadith of the day','Hadith du jour','حديث اليوم'],
 send:['Send','Envoyer','إرسال'],info:['Sources and privacy','Sources et confidentialité','المصادر والخصوصية'],
 admin:['Owner sign-in','Accès propriétaire','دخول صاحب الموقع'],
 source:['Quran text via QuranEnc. English by Saheeh International, French by Muhammad Hamidullah. Hadith excerpts with translations of the meaning. Tap a reference for the full text.','Texte coranique de QuranEnc. Traductions de Saheeh International et de Muhammad Hamidullah. Extraits de hadiths et traduction du sens. Ouvrez les références pour lire les textes complets.','نص القرآن من موسوعة القرآن الكريم، والترجمتان الإنجليزية والفرنسية لصحيح إنترناشونال ومحمد حميد الله. الأحاديث منها مقتطفات مع ترجمة المعاني. اضغط على المرجع لقراءة النص الكامل.'],
-privacy:['I count page views by time and approximate country. A temporary random code groups pages in this tab until you close it or go 30 minutes without opening a page. The dashboard shows the last 30 days. Questions are kept separate. Your language and theme stay on this device. Hosting providers process connection data.','Je compte les pages vues par heure et par pays estimé. Un code aléatoire regroupe les pages de cet onglet jusqu’à sa fermeture ou après 30 minutes sans nouvelle page. Les statistiques couvrent les 30 derniers jours. Les questions restent séparées. La langue et le thème restent sur cet appareil. Les hébergeurs traitent les données de connexion.','أسجّل وقت مشاهدة الصفحات والبلد التقريبي. يجمع رمز عشوائي مؤقت الصفحات في علامة التبويب هذه حتى إغلاقها أو مرور ٣٠ دقيقة دون فتح صفحة أخرى. تعرض اللوحة إحصاءات آخر ٣٠ يومًا. تُحفظ الأسئلة بشكل منفصل، واللغة والمظهر على جهازك. تعالج خدمات الاستضافة بيانات الاتصال.'],
+privacy:['The private dashboard shows the last 30 days of page views, approximate country, times, sections viewed, estimated active time and recitation starts. A random tab code expires after 30 minutes of inactivity or when the tab closes. The site respects Do Not Track and Global Privacy Control. Reading position, language and theme stay on your device. Questions are separate. Hosting providers process connection data.','Le tableau privé affiche sur 30 jours les pages, le pays approximatif, les horaires, les rubriques consultées, le temps actif estimé et les lectures audio. Un code aléatoire expire à la fermeture de l’onglet ou après 30 minutes d’inactivité. Le site respecte Do Not Track et Global Privacy Control. Progression, langue et thème restent sur cet appareil. Les questions sont séparées. Les hébergeurs traitent les données de connexion.','تعرض اللوحة الخاصة إحصاءات آخر ٣٠ يومًا للصفحات والبلد التقريبي والتوقيت والأقسام ومدة النشاط التقديرية وبدء التلاوة. ينتهي الرمز العشوائي عند إغلاق علامة التبويب أو بعد ٣٠ دقيقة من الخمول. نحترم إعدادات منع التتبع. موضع القراءة واللغة والمظهر تبقى على جهازك والأسئلة منفصلة. تعالج خدمات الاستضافة بيانات الاتصال.'],
 explain:['No name or email needed. Please leave out identifying details. Your question stays in my private inbox unless you choose the option below.','Aucun nom ni e-mail requis. Évitez les détails qui permettent de vous identifier. Votre question reste privée sauf si vous cochez la case ci-dessous.','لا حاجة إلى اسم أو بريد إلكتروني. تجنّب ذكر أي تفاصيل تكشف هويتك. يبقى سؤالك خاصًا إلا إذا اخترت السماح بالنشر أدناه.'],
 allowReply:['Yasser can share an anonymous version of my question and his answer publicly on this site. I’ll check Questions from readers for a reply.','J’autorise Yasser à publier une version anonyme de ma question et sa réponse sur ce site. Je consulterai les questions des lecteurs pour voir sa réponse.','أوافق على أن ينشر ياسر نسخة من سؤالي دون ذكر هويتي مع إجابته على الموقع. سأراجع قسم أسئلة القرّاء للاطّلاع على الرد.'],
 placeholder:['Your question…','Votre question…','اكتب سؤالك هنا…'],sent:['Question sent. Thank you!','Question envoyée. Merci !','وصل سؤالك. شكرًا لك!'],fail:['Could not send. Please try again.','Échec de l’envoi. Réessayez.','تعذّر الإرسال. حاول مجددًا.'],wait:['Please wait before sending again.','Patientez avant de renvoyer.','انتظر قليلًا قبل إعادة الإرسال.'],
@@ -61,25 +61,95 @@ async function language(next){
 }
 $('#language').onchange=e=>language(e.target.value);const initial=read('language');language('en');if(languages.includes(initial)&&initial!=='en')language(initial);
 const post=(path,data)=>fetch(endpoint+path.slice(1),{headers:{apikey:key,"Content-Type":"application/json"},method:'POST',credentials:'omit',referrerPolicy:'no-referrer',body:JSON.stringify(data),keepalive:true,signal:AbortSignal.timeout(15000)});
-let previousPage;
-function visit(){
- const page=location.hash==='#islam'?'islam':'about';
- if(previousPage===page)return;
- previousPage=page;
- if(navigator.globalPrivacyControl||navigator.doNotTrack==='1'||read('profile.exclude')==='yes')return;
- const now=Date.now();
- let id=crypto.randomUUID?.()||null;
- try{
-  const last=JSON.parse(sessionStorage.getItem('profile.tab')||'null');
-  if(last?.id && now>=last.at && now-last.at<1800000)id=last.id;
-  sessionStorage.setItem('profile.tab',JSON.stringify({id,at:now}));
- }catch{}
- post('/track',{page,visit_key:id}).catch(()=>{});
+function track(){
+ if(location.hostname!=='the1ysr.github.io'||!crypto.randomUUID)return;
+ const allowed=()=>!navigator.globalPrivacyControl&&navigator.doNotTrack!=='1'&&read('profile.exclude')!=='yes';
+ const page=()=>location.hash==='#islam'?'islam':'about';
+ const marks=[...document.querySelectorAll('#about-panel summary,#islam-panel summary,#islam-panel .cta h2')];
+ let current=null,sid,section,active=Date.now(),tick=active,sent=0,scheduled=false,pageState=null,opened=null;
+ try{const last=JSON.parse(sessionStorage.getItem('profile.tab'));if(last&&active-last.at<1800000)sid=last.id}catch{}
+ function saveSession(){
+  sid ||= crypto.randomUUID();
+  try{sessionStorage.setItem('profile.tab',JSON.stringify({id:sid,at:Date.now()}))}catch{}
+ }
+ function send(visible){
+  if(!current||!allowed())return;
+  saveSession();sent=Date.now();
+  post('/sample',{...current,sid,rev:++current.rev,duration:Math.floor(current.duration/1000),present:visible}).catch(()=>{});
+ }
+ function start(subject){
+  if(subject<0&&pageState){current=pageState;send(true);return}
+  current={eid:crypto.randomUUID(),section,action:subject<0?'page':'reading',subject:subject<0?null:subject,duration:0,rev:0};
+  if(subject<0)pageState=current;
+  send(true);
+ }
+ function account(){
+  const now=Date.now();
+  if(current)current.duration+=Math.max(0,Math.min(now,active+90000,tick+5000)-tick);
+  tick=now;
+ }
+ function finish(){
+  account();send(false);current=null;
+ }
+ function topic(){
+  if(!current||document.hidden||document.querySelector('dialog[open]'))return;
+  let node=document.elementFromPoint(innerWidth/2,innerHeight*.44)?.closest('details[open],.cta');
+  if(opened?.open){
+   const box=opened.getBoundingClientRect();
+   if(box.top<innerHeight-32&&box.bottom>40&&(!node||!opened.contains(node)))node=opened;
+  }
+  opened=null;
+  const title=node?.querySelector(':scope > summary,:scope > h2');
+  const id=marks.indexOf(title);
+  if(id<0&&current.subject===null)return;
+  if(id===current.subject)return;
+  finish();
+  if(id<0){start(-2);return}
+  start(id);
+ }
+ function enter(){
+  if(!allowed()||document.hidden||document.querySelector('dialog[open]'))return;
+  const now=Date.now();
+  if(now-active>=1800000){finish();sid=null;section=null;pageState=null}
+  active=now;
+  if(page()!==section||!current){
+   finish();if(page()!==section)pageState=null;section=page();start(-1);
+  }
+ }
+ function touch(){
+  if(!allowed()){current=null;sid=null;return}
+  enter();
+  if(!scheduled){scheduled=true;setTimeout(()=>{scheduled=false;topic()},450)}
+ }
+ for(const name of ['scroll','keydown','pointerdown','touchstart','hashchange','pageshow'])window.addEventListener(name,touch,{passive:true});
+ document.addEventListener('toggle',e=>{
+  if(e.target.matches('dialog[open]')){finish();return}
+  if(e.target.matches('details[open]')&&marks.includes(e.target.querySelector('summary')))opened=e.target;
+  if(e.target.matches('dialog')||e.target.closest('#about-panel:not([hidden]),#islam-panel:not([hidden])'))touch();
+ },true);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)finish();else touch()});
+ window.addEventListener('pagehide',finish);
+ window.addEventListener('storage',e=>{if(e.key==='profile.exclude'&&!allowed()){current=null;sid=null;pageState=null;try{sessionStorage.removeItem('profile.tab')}catch{}}});
+ setInterval(()=>{
+  if(!current)return;
+  if(!allowed()){current=null;return}
+  if(document.hidden||Date.now()-active>=90000){finish();return}
+  account();if(Date.now()-sent>=20000)send(true);
+ },1000);
+ document.querySelectorAll('.recitations audio').forEach((player,i)=>{
+  let playing=false;
+  player.addEventListener('playing',()=>{
+   if(playing||!allowed())return;
+   playing=true;touch();saveSession();
+   post('/sample',{sid,eid:crypto.randomUUID(),section:page(),action:i?'favorite':'my',subject:null,duration:0,present:false,rev:1}).catch(()=>{});
+  });
+  player.addEventListener('ended',()=>playing=false);
+  player.addEventListener('pause',()=>{if(player.currentTime<0.5)playing=false});
+  player.addEventListener('seeked',()=>{if(player.paused&&player.currentTime<0.5)playing=false});
+ });
+ touch();
 }
-if(location.hostname==='the1ysr.github.io'){
- visit();window.addEventListener('hashchange',visit);
- window.addEventListener('pageshow',e=>{if(e.persisted){previousPage=null;visit()}});
-}
+window.addEventListener('DOMContentLoaded',track);
 window.readPublicReplies=()=>post('/replies',{});
 const dlg=$('#inbox'),form=dlg.querySelector('form'),field=$('textarea'),out=$('output'),send=$('#send');
 $('#ask').onclick=$('#ask2').onclick=()=>{out.textContent='';dlg.showModal();field.focus()};

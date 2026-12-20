@@ -35,3 +35,23 @@ button:disabled{opacity:.6}#search{margin-bottom:10px}#change{margin:18px 0}
 .route time{font-variant-numeric:tabular-nums}
 .route div+div:before{background:#a4cfb2}
 @media(max-width:600px){.visit{grid-template-columns:1fr;gap:8px;padding:14px}.visit small{display:inline;margin-left:10px}.route{font-size:14px}}
+.atlas,.gauges>div{background:#20231c;border:1px solid #464637;border-radius:16px;padding:18px}
+.atlas{background:radial-gradient(ellipse at center,#272b22,#181b15);margin:10px 0}
+#world{width:100%;display:block;overflow:hidden}
+#world path{stroke:#181b15;stroke-width:.75}
+#world .mapped{cursor:pointer}
+#world path.chosen,#world .mapped:hover{fill:#a4d8b6;stroke:#eff3cf;stroke-width:1.2}
+.gauges{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin:16px 0}
+.gauges strong{margin:6px 0 0;font-size:clamp(22px,3vw,36px)}
+#live,.online{color:#a4d8b6}
+.online{font-size:13px;display:block}
+#country-choice{font:inherit;color:inherit;background:#23251e;border:1px solid #716449;padding:10px;border-radius:9px;max-width:100%}
+.insights section{padding:18px;max-height:380px}
+.insights h3{margin:0 0 12px;font:normal 23px Georgia}
+.insights p{color:#c1baa8;font:15px/1.55 system-ui}
+.metric{display:grid;grid-template-columns:minmax(0,1fr) 55px 85px;gap:4px;font-size:14px;padding:9px 0;border-bottom:1px solid #474738}
+.metric>*:not(:first-child){text-align:end}
+.timeline>div{display:grid;grid-template-columns:76px 1fr auto;gap:9px;align-items:baseline;padding-top:7px;font-size:15px}
+.timeline>div span{overflow-wrap:anywhere}
+.timeline time,.timeline small{font-variant-numeric:tabular-nums}
+@media(max-width:620px){.gauges{grid-template-columns:1fr 1fr;gap:8px}.gauges>div{padding:12px}.gauges>div:last-child{grid-column:1/-1}.atlas{padding:9px}.timeline>div{grid-template-columns:64px 1fr auto;font-size:14px}.metric{grid-template-columns:minmax(0,1fr) 40px 72px}.visit small{margin:0}.visit>div:first-child small{margin-inline-start:8px}}

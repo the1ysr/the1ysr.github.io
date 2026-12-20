@@ -7,10 +7,11 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://fdjifnxsblcsxovzjobn.supabase.co; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Yasser | Private inbox</title>
-<link rel="stylesheet" href="style.css?v=visits1">
+<link rel="stylesheet" href="style.css?v=activity2">
 <script defer src="supabase.js"></script>
 <script defer src="config.js"></script>
-<script defer src="inbox.js?v=visits1"></script>
+<script defer src="earth.js"></script>
+<script defer src="inbox.js?v=activity2"></script>
 </head>
 <body><main>
 <header><a href="/">Yasser.</a><span>Private dashboard</span><button id="out" hidden>Sign out</button></header>
@@ -32,8 +33,24 @@
 <div class="exclude"><label><input id="exclude" type="checkbox"> Exclude this browser from page views</label><small id="exclusion-message"></small></div>
 <div class="grid"><section><small>Page views</small><strong id="total"></strong><div id="pages"></div></section>
 <section><small>Countries</small><div id="countries"></div></section></div>
-<div class="row"><h2>Recent visits</h2><select id="filter" aria-label="Filter visits"><option value="all">All visits</option><option value="both">Both pages</option><option value="about">About me only</option><option value="islam">Discover Islam only</option></select></div>
-<p class="notice">Casablanca time · Approximate country · Latest 200 visits in the last 30 days. A visit groups views in one tab until it closes or 30 minutes pass between views. Earlier totals have no timeline.</p>
+<div class="row"><h2>Visitor activity</h2><select id="country-choice" aria-label="Country filter"><option value="">All countries</option></select></div>
+<div class="atlas">
+ <svg id="world" viewBox="0 0 1080 430" role="img" aria-label="Page views by country. Use the country menu to filter."></svg>
+ <div class="row"><small id="map-note"></small><small>Page views · Natural Earth</small></div>
+</div>
+<div class="gauges">
+ <div><small>Live tabs</small><strong id="live">…</strong></div>
+ <div><small>Active time</small><strong id="length">…</strong></div>
+ <div><small>Starts · Visits with audio</small><strong id="plays">…</strong></div>
+</div>
+<div class="row"><small id="status" role="status"></small><button id="show-live">Show live visits</button></div>
+<p class="notice">Updates every 25 seconds. Live means a visible tab reported activity in the last minute. Time estimates pause in hidden tabs or after 90 seconds without interaction.</p>
+<div class="grid insights">
+<section><h3>Reading by topic</h3><div class="metric"><small>Topic</small><small>Visits</small><small>Active time</small></div><div id="topics"></div></section>
+<section><h3>Recitations</h3><div class="metric"><small>Country</small><small>Mine</small><small>Favorite</small></div><div id="audio"></div></section>
+</div>
+<div class="row"><h2>Recent visits</h2><select id="filter" aria-label="Filter visits"><option value="all">All visits</option><option value="live">Live now</option><option value="audio">Played audio</option><option value="both">Both pages</option><option value="about">About me only</option><option value="islam">Discover Islam only</option></select></div>
+<p class="notice">Casablanca time · Approximate country · Last 30 days. Labels identify tabs, not people. A visit groups views in one tab until it closes or 30 minutes pass between views. Page times exclude time shown on individual topics. Earlier visits have limited detail.</p>
 <div id="history"></div><button id="more" hidden>Show more visits</button>
 <div class="row"><h2>Anonymous questions</h2><input id="search" placeholder="Search questions" aria-label="Search questions" type="search"></div>
 <nav><button id="active"></button> <button id="published"></button> <button id="archived"></button></nav>
